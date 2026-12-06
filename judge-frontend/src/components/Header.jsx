@@ -22,14 +22,16 @@ export default function Header({
   const menuRef = useRef(null);
 
   const path = location.pathname;
+  const isAdmin = user?.role === "admin";
   const contestIdeMatch = path.match(/^\/contests\/([^/]+)\/problems\/([^/]+)$/);
   const activeContestId = contestIdeMatch ? decodeURIComponent(contestIdeMatch[1]) : null;
-  const isProblemIde = path.startsWith("/problems/") || Boolean(contestIdeMatch);
-  const isPlayground = path === "/playground";
+  const isProblemIde = !isAdmin && (path.startsWith("/problems/") || Boolean(contestIdeMatch));
+  const isPlayground = !isAdmin && path === "/playground";
   const isIdePage = isProblemIde || isPlayground;
 
   const isProblemsSection = path === "/problems" || path.startsWith("/problems/");
   const isContestsSection = path === "/contests" || path.startsWith("/contests/");
+  const isAdminSection = path === "/admin";
 
   useEffect(() => {
     setMenuOpen(false);
@@ -65,49 +67,75 @@ export default function Header({
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
-          onClick={() => navigate("/problems")}
+          onClick={() => navigate(isAdmin ? "/admin" : "/problems")}
           className="flex items-center gap-2 hover:opacity-90 flex-shrink-0"
         >
           <div className="w-2 h-2 rounded-sm bg-emerald-400" />
           <span className="font-semibold text-[13px] tracking-tight text-zinc-100">
             ProjectX Judge
           </span>
+          {isAdmin && (
+            <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/25">
+              Admin
+            </span>
+          )}
         </button>
 
         <div className="h-4 w-px bg-white/10 flex-shrink-0" />
 
         <nav className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => navigate("/problems")}
-            className={navBtnClass(isProblemsSection)}
-          >
-            Problems
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate("/contests")}
-            className={navBtnClass(isContestsSection)}
-          >
-            Contests
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate("/playground")}
-            className={navBtnClass(isPlayground)}
-          >
-            Playground
-          </button>
+          {isAdmin ? (
+            <>
+              <button
+                type="button"
+                onClick={() => navigate("/admin")}
+                className={navBtnClass(isAdminSection)}
+              >
+                Admin Panel
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate("/contests")}
+                className={navBtnClass(isContestsSection)}
+              >
+                Contests
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => navigate("/problems")}
+                className={navBtnClass(isProblemsSection)}
+              >
+                Problems
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate("/contests")}
+                className={navBtnClass(isContestsSection)}
+              >
+                Contests
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate("/playground")}
+                className={navBtnClass(isPlayground)}
+              >
+                Playground
+              </button>
 
-          {/* Submissions link is shown ONLY on the Problem / IDE page */}
-          {isProblemIde && (
-            <button
-              type="button"
-              onClick={() => navigate("/submission")}
-              className={navBtnClass(path === "/submission")}
-            >
-              Submissions
-            </button>
+              {/* Submissions link is shown ONLY on the Problem / IDE page */}
+              {isProblemIde && (
+                <button
+                  type="button"
+                  onClick={() => navigate("/submission")}
+                  className={navBtnClass(path === "/submission")}
+                >
+                  Submissions
+                </button>
+              )}
+            </>
           )}
         </nav>
 
@@ -222,18 +250,20 @@ export default function Header({
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    navigate("/dashboard");
-                  }}
-                  className="w-full text-left px-3 py-2 text-zinc-200 hover:bg-white/[0.04] transition-colors"
-                >
-                  Dashboard
-                </button>
+                {!isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      navigate("/dashboard");
+                    }}
+                    className="w-full text-left px-3 py-2 text-zinc-200 hover:bg-white/[0.04] transition-colors"
+                  >
+                    Dashboard
+                  </button>
+                )}
 
-                {user.role === "admin" && (
+                {isAdmin && (
                   <button
                     type="button"
                     onClick={() => {
@@ -246,16 +276,18 @@ export default function Header({
                   </button>
                 )}
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    onSettingsOpen();
-                  }}
-                  className="w-full text-left px-3 py-2 text-zinc-200 hover:bg-white/[0.04] transition-colors"
-                >
-                  Settings
-                </button>
+                {!isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onSettingsOpen();
+                    }}
+                    className="w-full text-left px-3 py-2 text-zinc-200 hover:bg-white/[0.04] transition-colors"
+                  >
+                    Settings
+                  </button>
+                )}
 
                 <div className="my-1 border-t border-white/10" />
 

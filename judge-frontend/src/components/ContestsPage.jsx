@@ -30,14 +30,10 @@ function formatDuration(start, end) {
 
 export default function ContestsPage({
   user,
-  onProblemsOpen,
-  onPlaygroundOpen,
-  onSubmissionsOpen,
-  onDashboardOpen,
   onAdminOpen,
   onOpenContest,
-  onLogout,
 }) {
+  const isAdmin = user?.role === "admin";
   const [contests, setContests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -115,7 +111,7 @@ export default function ContestsPage({
                       STATUS_BADGE[c.status] || STATUS_BADGE.ENDED
                     }`}
                   >
-                    {c.status}
+                    {c.status === "LIVE" ? "ONGOING" : c.status}
                   </span>
                 </div>
                 {c.description && (
@@ -128,15 +124,16 @@ export default function ContestsPage({
                   <span>Duration: {formatDuration(c.startTime, c.endTime)}</span>
                   <span>{c.problemCount} problems</span>
                   <span>{c.participantCount} participants</span>
+                  {c.creatorUsername && <span>Host: @{c.creatorUsername}</span>}
                 </div>
               </div>
 
               <div className="flex items-center justify-between gap-2 pt-3 border-t border-white/10 text-xs">
                 <span className="text-[11px] text-zinc-500">
-                  Penalty: -{c.wrongPointDeduction} pts & +{c.wrongPenaltyMinutes}m / WA
+                  Penalty: -{c.wrongPointDeduction} pts &amp; +{c.wrongPenaltyMinutes}m / WA
                 </span>
                 <div className="flex items-center gap-2">
-                  {!c.isRegistered && c.status !== "ENDED" && (
+                  {!isAdmin && !c.isRegistered && c.status !== "ENDED" && (
                     <button
                       type="button"
                       disabled={busyId === c.id}
@@ -151,7 +148,11 @@ export default function ContestsPage({
                     onClick={() => onOpenContest(c.id)}
                     className="px-3 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-medium"
                   >
-                    {c.status === "ENDED" ? "Leaderboard & Problems" : "Enter Contest"}
+                    {c.status === "ENDED"
+                      ? "View Leaderboard"
+                      : isAdmin
+                      ? "Inspect Contest"
+                      : "Enter Contest"}
                   </button>
                 </div>
               </div>
@@ -169,10 +170,10 @@ export default function ContestsPage({
           <div>
             <h1 className="text-base font-semibold text-zinc-100">Coding Contests</h1>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Compete in timed rounds. Rankings are based on score, solve time, and wrong-submission penalties.
+              Compete in timed rounds or review past contest leaderboards and problems.
             </p>
           </div>
-          {user?.role === "admin" && (
+          {isAdmin && (
             <button
               type="button"
               onClick={onAdminOpen}
@@ -193,7 +194,7 @@ export default function ContestsPage({
           <div className="text-xs text-zinc-500 py-10 text-center">Loading contests...</div>
         ) : (
           <div className="space-y-6">
-            {renderGroup("Live Contests", liveContests)}
+            {renderGroup("Ongoing Contests", liveContests)}
             {renderGroup("Upcoming Contests", upcomingContests)}
             {renderGroup("Past Contests", pastContests)}
           </div>

@@ -1,11 +1,35 @@
-import { useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { ArrowLeft, Search, ChevronUp, ChevronDown, Trophy, Eye } from "lucide-react";
 import {
   fetchContests,
   fetchContestDetail,
+  fetchContestLeaderboard,
+  fetchContestSubmissions,
   createContest,
   updateContest,
   deleteContest,
 } from "../lib/api";
+import ContestLeaderboardTable, { formatHms } from "./ContestLeaderboardTable";
+
+const STATUS_BADGE = {
+  LIVE: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+  UPCOMING: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+  ENDED: "bg-zinc-800 text-zinc-400 border-white/10",
+};
+
+const DIFFICULTY_STYLES = {
+  Easy: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+  Medium: "bg-amber-500/10 text-amber-400 border-amber-500/20",
+  Hard: "bg-rose-500/10 text-rose-400 border-rose-500/20",
+};
+
+const VERDICT_BADGE = {
+  ACCEPTED: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+  WRONG_ANSWER: "bg-rose-500/10 text-rose-400 border-rose-500/20",
+  COMPILE_ERROR: "bg-amber-500/10 text-amber-400 border-amber-500/20",
+  RUNTIME_ERROR: "bg-rose-500/10 text-rose-400 border-rose-500/20",
+  TIME_LIMIT_EXCEEDED: "bg-amber-500/10 text-amber-400 border-amber-500/20",
+};
 
 function toLocalInputValue(iso) {
   if (!iso) return "";
@@ -14,9 +38,40 @@ function toLocalInputValue(iso) {
   return new Date(d.getTime() - offset).toISOString().slice(0, 16);
 }
 
-export default function AdminContestManager({ problems = [] }) {
+function formatDateTime(ts) {
+  if (!ts) return "—";
+  try {
+    return new Date(ts).toLocaleString(undefined, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  } catch {
+    return "—";
+  }
+}
+
+function formatDuration(start, end) {
+  const mins = Math.max(0, Math.round((new Date(end) - new Date(start)) / 60000));
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+export default function AdminContestManager({
+  problems = [],
+  initialContestId = null,
+  autoCreate = false,
+  onClearInitialContest,
+  onInspectUser,
+}) {
   const [contests, setContests] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [statusFilter, setStatusFilter] = useState("ALL"); // ALL | LIVE | UPCOMING | ENDED
+  const [onlyMine, setOnlyMine] = useState(false);
+
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -30,26 +85,50 @@ export default function AdminContestManager({ problems = [] }) {
   const [wrongPenaltyMinutes, setWrongPenaltyMinutes] = useState(5);
   const [wrongPointDeduction, setWrongPointDeduction] = useState(0.5);
   const [selectedProblems, setSelectedProblems] = useState([]); // [{ problemId, points }]
+  const [problemSearch, setProblemSearch] = useState("");
 
-  const load = async () => {
+  // Contest Inspector state (LeetCode-style leaderboard + problems + submissions)
+  const [inspectContestId, setInspectContestId] = useState(initialContestId);
+  const [inspectTab, setInspectTab] = useState("leaderboard"); // leaderboard | problems | submissions
+  const [inspectDetail, setInspectDetail] = useState(null);
+  const [inspectLeaderboard, setInspectLeaderboard] = useState(null);
+  const [inspectSubmissions, setInspectSubmissions] = useState([]);
+  const [inspectLoading, setInspectLoading] = useState(false);
+  const [refreshingLb, setRefreshingLb] = useState(false);
+  const [expandedCodeId, setExpandedCodeId] = useState(null);
+  const [serverOffsetMs, setServerOffsetMs] = useState(0);
+  const [nowMs, setNowMs] = useState(Date.now());
+
+  const load = useCallback(async () => {
     setLoading(true);
     try {
       const data = await fetchContests();
+      if (data.now) {
+        setServerOffsetMs(new Date(data.now).getTime() - Date.now());
+      }
       setContests(data.contests || []);
     } catch (err) {
       setError(err.message || "Failed to load contests");
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     load();
-  }, []);
+  }, [load]);
 
-  const startNew = () => {
+  useEffect(() => {
+    if (initialContestId) {
+      setInspectContestId(initialContestId);
+      setInspectTab("leaderboard");
+    }
+  }, [initialContestId]);
+
+  const startNew = useCallback(() => {
     const now = new Date();
     const in90Min = new Date(now.getTime() + 90 * 60000);
+    setInspectContestId(null);
     setEditingId(null);
     setTitle("");
     setDescription("");
@@ -63,14 +142,87 @@ export default function AdminContestManager({ problems = [] }) {
         points: 3 + idx,
       }))
     );
+    setProblemSearch("");
     setFormOpen(true);
     setError("");
     setStatusMsg("");
+  }, [problems]);
+
+  useEffect(() => {
+    if (autoCreate) {
+      startNew();
+    }
+  }, [autoCreate, startNew]);
+
+  const loadInspector = useCallback(async (id) => {
+    setInspectLoading(true);
+    setError("");
+    try {
+      const [detailData, lbData, subsData] = await Promise.all([
+        fetchContestDetail(id),
+        fetchContestLeaderboard(id),
+        fetchContestSubmissions(id),
+      ]);
+      if (detailData.now) {
+        setServerOffsetMs(new Date(detailData.now).getTime() - Date.now());
+      }
+      setInspectDetail(detailData);
+      setInspectLeaderboard(lbData);
+      setInspectSubmissions(subsData.submissions || []);
+    } catch (err) {
+      setError(err.message || "Failed to load contest details");
+    } finally {
+      setInspectLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!inspectContestId) {
+      setInspectDetail(null);
+      setInspectLeaderboard(null);
+      setInspectSubmissions([]);
+      return;
+    }
+    loadInspector(inspectContestId);
+  }, [inspectContestId, loadInspector]);
+
+  useEffect(() => {
+    const t = setInterval(() => setNowMs(Date.now() + serverOffsetMs), 1000);
+    return () => clearInterval(t);
+  }, [serverOffsetMs]);
+
+  useEffect(() => {
+    if (!inspectContestId || inspectDetail?.contest?.status !== "LIVE") return;
+    const id = setInterval(() => {
+      fetchContestLeaderboard(inspectContestId)
+        .then(setInspectLeaderboard)
+        .catch(() => {});
+      fetchContestSubmissions(inspectContestId)
+        .then((d) => setInspectSubmissions(d.submissions || []))
+        .catch(() => {});
+    }, 12000);
+    return () => clearInterval(id);
+  }, [inspectContestId, inspectDetail?.contest?.status]);
+
+  const refreshInspectLb = async () => {
+    if (!inspectContestId) return;
+    setRefreshingLb(true);
+    try {
+      const [lbData, subsData] = await Promise.all([
+        fetchContestLeaderboard(inspectContestId),
+        fetchContestSubmissions(inspectContestId),
+      ]);
+      setInspectLeaderboard(lbData);
+      setInspectSubmissions(subsData.submissions || []);
+    } finally {
+      setRefreshingLb(false);
+    }
   };
 
   const startEdit = async (c) => {
     setError("");
     setStatusMsg("");
+    setInspectContestId(null);
     try {
       const detail = await fetchContestDetail(c.id);
       setEditingId(c.id);
@@ -86,6 +238,7 @@ export default function AdminContestManager({ problems = [] }) {
           points: p.points,
         }))
       );
+      setProblemSearch("");
       setFormOpen(true);
     } catch (err) {
       setError(err.message || "Failed to load contest details");
@@ -98,6 +251,17 @@ export default function AdminContestManager({ problems = [] }) {
         return prev.filter((item) => item.problemId !== probId);
       }
       return [...prev, { problemId: probId, points: 4 }];
+    });
+  };
+
+  const moveProblem = (idx, dir) => {
+    setSelectedProblems((prev) => {
+      const nextIdx = idx + dir;
+      if (nextIdx < 0 || nextIdx >= prev.length) return prev;
+      const copy = [...prev];
+      const [item] = copy.splice(idx, 1);
+      copy.splice(nextIdx, 0, item);
+      return copy;
     });
   };
 
@@ -148,18 +312,339 @@ export default function AdminContestManager({ problems = [] }) {
       await deleteContest(c.id);
       setContests((prev) => prev.filter((item) => item.id !== c.id));
       if (editingId === c.id) setFormOpen(false);
+      if (inspectContestId === c.id) setInspectContestId(null);
       setStatusMsg(`Deleted contest "${c.title}".`);
     } catch (err) {
       setError(err.message || "Failed to delete contest");
     }
   };
 
+  const visibleContests = useMemo(() => {
+    return contests.filter((c) => {
+      if (onlyMine && !c.isCreatedByMe) return false;
+      if (statusFilter !== "ALL" && c.status !== statusFilter) return false;
+      return true;
+    });
+  }, [contests, onlyMine, statusFilter]);
+
+  const counts = useMemo(() => {
+    const base = onlyMine ? contests.filter((c) => c.isCreatedByMe) : contests;
+    return {
+      ALL: base.length,
+      LIVE: base.filter((c) => c.status === "LIVE").length,
+      UPCOMING: base.filter((c) => c.status === "UPCOMING").length,
+      ENDED: base.filter((c) => c.status === "ENDED").length,
+    };
+  }, [contests, onlyMine]);
+
+  const filteredBank = useMemo(() => {
+    const q = problemSearch.trim().toLowerCase();
+    if (!q) return problems;
+    return problems.filter(
+      (p) =>
+        p.title.toLowerCase().includes(q) ||
+        (p.difficulty || "").toLowerCase().includes(q)
+    );
+  }, [problems, problemSearch]);
+
+  // ── Contest Inspector View (Ongoing or Past Contest Leaderboard & Submissions) ──
+  if (inspectContestId) {
+    const c = inspectDetail?.contest;
+    const probs = inspectDetail?.problems || [];
+    const renderTimer = () => {
+      if (!c) return "";
+      const start = new Date(c.startTime).getTime();
+      const end = new Date(c.endTime).getTime();
+      if (nowMs < start) return `Starts in ${formatHms(Math.floor((start - nowMs) / 1000))}`;
+      if (nowMs <= end) return `Time Left: ${formatHms(Math.floor((end - nowMs) / 1000))}`;
+      return "Ended · Final Standings";
+    };
+
+    return (
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              setInspectContestId(null);
+              onClearInitialContest?.();
+            }}
+            className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-white/10 bg-[#16181d] text-zinc-300 hover:bg-zinc-800"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Back to Contests
+          </button>
+
+          {c && (
+            <div className="flex items-center gap-2">
+              <span
+                className={`text-xs font-mono px-3 py-1 rounded-md border bg-[#16181d] ${
+                  c.status === "LIVE"
+                    ? "border-emerald-500/30 text-emerald-400"
+                    : c.status === "UPCOMING"
+                    ? "border-amber-500/30 text-amber-300"
+                    : "border-white/10 text-zinc-400"
+                }`}
+              >
+                {renderTimer()}
+              </span>
+              <button
+                type="button"
+                onClick={() => startEdit(c)}
+                className="text-xs px-3 py-1.5 rounded-md border border-white/10 bg-[#16181d] text-zinc-200 hover:bg-zinc-800"
+              >
+                Edit Contest
+              </button>
+            </div>
+          )}
+        </div>
+
+        {error && (
+          <div className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-md px-3.5 py-2">
+            {error}
+          </div>
+        )}
+
+        {inspectLoading ? (
+          <div className="rounded-lg border border-white/10 bg-[#16181d] p-10 text-center text-xs text-zinc-500">
+            Loading contest standings...
+          </div>
+        ) : c ? (
+          <>
+            <div className="rounded-lg border border-white/10 bg-[#16181d] p-5 space-y-1.5">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <Trophy className="w-4 h-4 text-amber-400" />
+                <h2 className="text-base font-semibold text-zinc-100">{c.title}</h2>
+                <span
+                  className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                    STATUS_BADGE[c.status] || STATUS_BADGE.ENDED
+                  }`}
+                >
+                  {c.status === "LIVE" ? "ONGOING" : c.status}
+                </span>
+                {c.creatorUsername && (
+                  <span className="text-[11px] text-zinc-500">
+                    Created by @{c.creatorUsername}
+                  </span>
+                )}
+              </div>
+              {c.description && <p className="text-xs text-zinc-400">{c.description}</p>}
+              <div className="text-[11px] text-zinc-500 flex flex-wrap gap-x-4 gap-y-1 pt-0.5">
+                <span>{formatDateTime(c.startTime)} — {formatDateTime(c.endTime)}</span>
+                <span>{c.participantCount} participants</span>
+                <span>{c.submissionCount ?? inspectSubmissions.length} submissions</span>
+                <span>
+                  Penalty: -{c.wrongPointDeduction} pts &amp; +{c.wrongPenaltyMinutes}m / WA
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 border-b border-white/10 pb-2 text-xs">
+              <button
+                type="button"
+                onClick={() => setInspectTab("leaderboard")}
+                className={`px-3 py-1.5 rounded-md font-medium transition-colors ${
+                  inspectTab === "leaderboard"
+                    ? "bg-zinc-800 text-zinc-100"
+                    : "text-zinc-400 hover:text-zinc-200"
+                }`}
+              >
+                Leaderboard ({inspectLeaderboard?.leaderboard?.length ?? 0})
+              </button>
+              <button
+                type="button"
+                onClick={() => setInspectTab("problems")}
+                className={`px-3 py-1.5 rounded-md font-medium transition-colors ${
+                  inspectTab === "problems"
+                    ? "bg-zinc-800 text-zinc-100"
+                    : "text-zinc-400 hover:text-zinc-200"
+                }`}
+              >
+                Problems ({probs.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setInspectTab("submissions")}
+                className={`px-3 py-1.5 rounded-md font-medium transition-colors ${
+                  inspectTab === "submissions"
+                    ? "bg-zinc-800 text-zinc-100"
+                    : "text-zinc-400 hover:text-zinc-200"
+                }`}
+              >
+                All Submissions ({inspectSubmissions.length})
+              </button>
+            </div>
+
+            {inspectTab === "leaderboard" && (
+              <ContestLeaderboardTable
+                leaderboardData={inspectLeaderboard}
+                onRefresh={refreshInspectLb}
+                refreshing={refreshingLb}
+                onSelectUser={onInspectUser}
+              />
+            )}
+
+            {inspectTab === "problems" && (
+              <div className="rounded-lg border border-white/10 bg-[#16181d] divide-y divide-white/10">
+                {probs.map((p) => (
+                  <div
+                    key={p.id}
+                    className="px-4 py-3.5 flex items-center justify-between gap-4 text-xs"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="w-8 h-8 rounded-md bg-[#0f1115] border border-white/10 flex items-center justify-center font-mono font-semibold text-zinc-300 flex-shrink-0">
+                        Q{p.orderIndex}
+                      </span>
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-sm font-medium text-zinc-100">{p.title}</span>
+                          <span
+                            className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${
+                              DIFFICULTY_STYLES[p.difficulty] ||
+                              "bg-zinc-800 text-zinc-300 border-white/10"
+                            }`}
+                          >
+                            {p.difficulty}
+                          </span>
+                          <span className="text-[11px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                            {p.points} pts
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-zinc-500">
+                          {p.solvedCount ?? 0} solved · {p.attemptedCount ?? 0} attempted
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {inspectTab === "submissions" && (
+              <div className="rounded-lg border border-white/10 bg-[#16181d] overflow-x-auto">
+                {inspectSubmissions.length === 0 ? (
+                  <div className="p-8 text-center text-xs text-zinc-500">
+                    No submissions recorded in this contest yet.
+                  </div>
+                ) : (
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead>
+                      <tr className="border-b border-white/10 bg-[#121418] text-[11px] uppercase tracking-wider text-zinc-400">
+                        <th className="py-3 px-4">User</th>
+                        <th className="py-3 px-4">Problem</th>
+                        <th className="py-3 px-4">Verdict</th>
+                        <th className="py-3 px-4">Language</th>
+                        <th className="py-3 px-4">Tests</th>
+                        <th className="py-3 px-4">Submitted</th>
+                        <th className="py-3 px-4 text-right">Code</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/10">
+                      {inspectSubmissions.map((s) => (
+                        <Fragment key={s.id}>
+                          <tr className="hover:bg-white/[0.02]">
+                            <td className="py-3 px-4">
+                              <button
+                                type="button"
+                                onClick={() => onInspectUser?.(s.userId)}
+                                className="font-medium text-zinc-100 hover:text-emerald-400 text-left"
+                              >
+                                {s.displayName || s.username}
+                              </button>
+                              <div className="text-[11px] text-zinc-500">@{s.username}</div>
+                            </td>
+                            <td className="py-3 px-4 text-zinc-200">
+                              {s.orderIndex ? `Q${s.orderIndex}. ` : ""}
+                              {s.problemTitle}
+                            </td>
+                            <td className="py-3 px-4">
+                              <span
+                                className={`text-[11px] px-2 py-0.5 rounded-full border ${
+                                  VERDICT_BADGE[s.verdict] ||
+                                  "bg-zinc-800 text-zinc-300 border-white/10"
+                                }`}
+                              >
+                                {s.verdict}
+                              </span>
+                            </td>
+                            <td className="py-3 px-4 uppercase text-zinc-400">{s.language}</td>
+                            <td className="py-3 px-4 text-zinc-400">
+                              {s.testsPassed}/{s.totalTests}
+                            </td>
+                            <td className="py-3 px-4 text-zinc-500">
+                              {formatDateTime(s.submittedAt)}
+                            </td>
+                            <td className="py-3 px-4 text-right">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setExpandedCodeId(expandedCodeId === s.id ? null : s.id)
+                                }
+                                className="px-2.5 py-1 rounded border border-white/10 text-zinc-300 hover:bg-zinc-800"
+                              >
+                                {expandedCodeId === s.id ? "Hide" : "View Code"}
+                              </button>
+                            </td>
+                          </tr>
+                          {expandedCodeId === s.id && (
+                            <tr key={`${s.id}-code`} className="bg-[#0f1115]">
+                              <td colSpan={7} className="p-4">
+                                <pre className="text-[11px] font-mono text-zinc-200 overflow-x-auto whitespace-pre-wrap max-h-64">
+                                  {s.code}
+                                </pre>
+                              </td>
+                            </tr>
+                          )}
+                        </Fragment>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            )}
+          </>
+        ) : null}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
-        <div className="text-xs text-zinc-400">
-          Create timed contests, assign problems with point weights, and configure wrong-submission penalties.
+      {/* Header controls */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center p-0.5 rounded-md bg-[#16181d] border border-white/10 text-xs">
+            {[
+              { id: "ALL", label: `All (${counts.ALL})` },
+              { id: "LIVE", label: `Ongoing (${counts.LIVE})` },
+              { id: "UPCOMING", label: `Upcoming (${counts.UPCOMING})` },
+              { id: "ENDED", label: `Past (${counts.ENDED})` },
+            ].map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setStatusFilter(item.id)}
+                className={`px-2.5 py-1 rounded-[5px] font-medium transition-colors ${
+                  statusFilter === item.id
+                    ? "bg-zinc-800 text-zinc-100"
+                    : "text-zinc-400 hover:text-zinc-200"
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          <label className="inline-flex items-center gap-1.5 text-xs text-zinc-300 px-2.5 py-1.5 rounded-md border border-white/10 bg-[#16181d] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={onlyMine}
+              onChange={(e) => setOnlyMine(e.target.checked)}
+            />
+            Created by me
+          </label>
         </div>
+
         <button
           type="button"
           onClick={startNew}
@@ -180,6 +665,7 @@ export default function AdminContestManager({ problems = [] }) {
         </div>
       )}
 
+      {/* Create / Edit Contest Form */}
       {formOpen && (
         <form
           onSubmit={handleSave}
@@ -263,40 +749,109 @@ export default function AdminContestManager({ problems = [] }) {
             </div>
           </div>
 
-          <div className="space-y-2">
-            <label className="text-zinc-400 block">
-              Select Problems & Points ({selectedProblems.length} selected)
-            </label>
-            <div className="max-h-56 overflow-y-auto rounded-md border border-white/10 bg-[#0f1115] divide-y divide-white/10">
-              {problems.map((p) => {
-                const picked = selectedProblems.find((s) => s.problemId === p.id);
-                return (
-                  <div
-                    key={p.id}
-                    className="px-3 py-2 flex items-center justify-between gap-3"
-                  >
-                    <label className="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
-                      <input
-                        type="checkbox"
-                        checked={Boolean(picked)}
-                        onChange={() => toggleProblem(p.id)}
-                      />
-                      <span className="text-zinc-200 truncate">{p.title}</span>
-                      <span className="text-[11px] text-zinc-500">({p.difficulty})</span>
-                    </label>
-                    {picked && (
-                      <div className="flex items-center gap-1.5">
+          {/* Selected Problems Order (Q1..Qn) */}
+          {selectedProblems.length > 0 && (
+            <div className="space-y-2">
+              <label className="text-zinc-400 block">
+                Contest Lineup ({selectedProblems.length} selected)
+              </label>
+              <div className="rounded-md border border-white/10 bg-[#0f1115] divide-y divide-white/10">
+                {selectedProblems.map((item, idx) => {
+                  const prob = problems.find((p) => p.id === item.problemId);
+                  return (
+                    <div
+                      key={item.problemId}
+                      className="px-3 py-2 flex items-center justify-between gap-3"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200">
+                          Q{idx + 1}
+                        </span>
+                        <span className="text-zinc-100 truncate">
+                          {prob?.title || item.problemId}
+                        </span>
+                        {prob?.difficulty && (
+                          <span className="text-[11px] text-zinc-500">({prob.difficulty})</span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2 flex-shrink-0">
                         <span className="text-[11px] text-zinc-500">Pts:</span>
                         <input
                           type="number"
                           min={1}
-                          value={picked.points}
-                          onChange={(e) => updateProblemPoints(p.id, e.target.value)}
+                          value={item.points}
+                          onChange={(e) => updateProblemPoints(item.problemId, e.target.value)}
                           className="w-16 px-2 py-0.5 rounded border border-white/10 bg-[#16181d] text-zinc-100"
                         />
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          onClick={() => moveProblem(idx, -1)}
+                          className="p-1 rounded border border-white/10 text-zinc-400 hover:text-zinc-200 disabled:opacity-30"
+                          title="Move up"
+                        >
+                          <ChevronUp className="w-3 h-3" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === selectedProblems.length - 1}
+                          onClick={() => moveProblem(idx, 1)}
+                          className="p-1 rounded border border-white/10 text-zinc-400 hover:text-zinc-200 disabled:opacity-30"
+                          title="Move down"
+                        >
+                          <ChevronDown className="w-3 h-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => toggleProblem(item.problemId)}
+                          className="px-2 py-0.5 rounded text-rose-400 hover:bg-rose-500/10"
+                        >
+                          Remove
+                        </button>
                       </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Problem Bank Search & Picker */}
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="text-zinc-400">Add Problems from Problem Bank</label>
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={problemSearch}
+                  onChange={(e) => setProblemSearch(e.target.value)}
+                  placeholder="Search problems..."
+                  className="pl-8 pr-3 py-1 rounded border border-white/10 bg-[#0f1115] text-zinc-200 w-56"
+                />
+              </div>
+            </div>
+            <div className="max-h-52 overflow-y-auto rounded-md border border-white/10 bg-[#0f1115] divide-y divide-white/10">
+              {filteredBank.map((p) => {
+                const picked = selectedProblems.some((s) => s.problemId === p.id);
+                return (
+                  <label
+                    key={p.id}
+                    className="px-3 py-2 flex items-center justify-between gap-3 cursor-pointer hover:bg-white/[0.02]"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <input
+                        type="checkbox"
+                        checked={picked}
+                        onChange={() => toggleProblem(p.id)}
+                      />
+                      <span className="text-zinc-200 truncate">{p.title}</span>
+                      <span className="text-[11px] text-zinc-500">({p.difficulty})</span>
+                    </div>
+                    {picked && (
+                      <span className="text-[10px] text-emerald-400">Selected</span>
                     )}
-                  </div>
+                  </label>
                 );
               })}
             </div>
@@ -327,38 +882,81 @@ export default function AdminContestManager({ problems = [] }) {
         </form>
       )}
 
+      {/* Contests List */}
       <div className="rounded-lg border border-white/10 bg-[#16181d] overflow-hidden">
-        <div className="px-4 py-3 border-b border-white/10 text-xs font-semibold uppercase tracking-wider text-zinc-400">
-          All Contests
+        <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-zinc-400">
+          <span>
+            {statusFilter === "ALL"
+              ? "All Contests"
+              : statusFilter === "LIVE"
+              ? "Ongoing Contests"
+              : statusFilter === "UPCOMING"
+              ? "Upcoming Contests"
+              : "Past Contests"}{" "}
+            ({visibleContests.length})
+          </span>
         </div>
         {loading ? (
           <div className="p-6 text-center text-xs text-zinc-500">Loading contests...</div>
-        ) : contests.length === 0 ? (
-          <div className="p-6 text-center text-xs text-zinc-500">
-            No contests created yet. Click &quot;+ New Contest&quot; to create one.
+        ) : visibleContests.length === 0 ? (
+          <div className="p-8 text-center text-xs text-zinc-500">
+            No contests found in this view. Click &quot;+ New Contest&quot; to create one.
           </div>
         ) : (
           <div className="divide-y divide-white/10">
-            {contests.map((c) => (
+            {visibleContests.map((c) => (
               <div
                 key={c.id}
-                className="px-4 py-3 flex items-center justify-between gap-4 hover:bg-white/[0.02] text-xs"
+                className="px-4 py-3.5 flex flex-wrap items-center justify-between gap-4 hover:bg-white/[0.02] text-xs"
               >
-                <div className="min-w-0 space-y-1">
-                  <div className="flex items-center gap-2">
+                <div className="min-w-0 space-y-1 flex-1">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-sm font-medium text-zinc-100 truncate">
                       {c.title}
                     </span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full border border-white/10 bg-[#0f1115] text-zinc-300">
-                      {c.status}
+                    <span
+                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                        STATUS_BADGE[c.status] || STATUS_BADGE.ENDED
+                      }`}
+                    >
+                      {c.status === "LIVE" ? "ONGOING" : c.status}
                     </span>
+                    {c.isCreatedByMe && (
+                      <span className="text-[10px] px-2 py-0.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 text-emerald-300">
+                        Created by you
+                      </span>
+                    )}
+                    {!c.isCreatedByMe && c.creatorUsername && (
+                      <span className="text-[11px] text-zinc-500">by @{c.creatorUsername}</span>
+                    )}
                   </div>
-                  <div className="text-[11px] text-zinc-500">
-                    {c.problemCount} problems · {c.participantCount} participants · -{c.wrongPointDeduction} pts / +{c.wrongPenaltyMinutes}m penalty
+                  <div className="text-[11px] text-zinc-500 flex flex-wrap gap-x-3 gap-y-0.5">
+                    <span>
+                      {formatDateTime(c.startTime)} — {formatDateTime(c.endTime)} (
+                      {formatDuration(c.startTime, c.endTime)})
+                    </span>
+                    <span>{c.problemCount} problems</span>
+                    <span>{c.participantCount} participants</span>
+                    <span>{c.submissionCount ?? 0} submissions</span>
+                    <span>
+                      -{c.wrongPointDeduction} pts / +{c.wrongPenaltyMinutes}m penalty
+                    </span>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2 flex-shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFormOpen(false);
+                      setInspectContestId(c.id);
+                      setInspectTab("leaderboard");
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-medium"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    Leaderboard &amp; Details
+                  </button>
                   <button
                     type="button"
                     onClick={() => startEdit(c)}

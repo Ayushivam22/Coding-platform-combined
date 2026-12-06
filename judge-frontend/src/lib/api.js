@@ -273,6 +273,47 @@ export async function fetchContestLeaderboard(id) {
   return data;
 }
 
+export async function fetchContestSubmissions(id) {
+  const res = await fetch(`${API_URL}/api/contests/${encodeURIComponent(id)}/submissions`, {
+    headers: authHeaders(),
+    credentials: "include",
+  });
+  const data = await parseJsonSafe(res);
+  if (!res.ok) throw new Error(data.error || "Failed to load contest submissions");
+  return data;
+}
+
+// ── Admin API ──
+export async function fetchAdminOverview() {
+  const res = await fetch(`${API_URL}/api/admin/overview`, {
+    headers: authHeaders(),
+    credentials: "include",
+  });
+  const data = await parseJsonSafe(res);
+  if (!res.ok) throw new Error(data.error || "Failed to load admin overview");
+  return data;
+}
+
+export async function fetchAdminUsers() {
+  const res = await fetch(`${API_URL}/api/admin/users`, {
+    headers: authHeaders(),
+    credentials: "include",
+  });
+  const data = await parseJsonSafe(res);
+  if (!res.ok) throw new Error(data.error || "Failed to load users");
+  return data;
+}
+
+export async function fetchAdminUserDetail(id) {
+  const res = await fetch(`${API_URL}/api/admin/users/${encodeURIComponent(id)}`, {
+    headers: authHeaders(),
+    credentials: "include",
+  });
+  const data = await parseJsonSafe(res);
+  if (!res.ok) throw new Error(data.error || "Failed to load user details");
+  return data;
+}
+
 function getBaseUrl() {
   try {
     return localStorage.getItem("judge_server_url") || DEFAULT_URL;
