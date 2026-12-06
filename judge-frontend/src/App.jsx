@@ -4,8 +4,18 @@ import ProblemPane from "./components/ProblemPane";
 import CodeEditorPane from "./components/CodeEditorPane";
 import ConsolePane from "./components/ConsolePane";
 import SettingsModal from "./components/SettingsModal";
+import LoginPage from "./components/LoginPage";
+import AdminDashboard from "./components/AdminDashboard";
 import { PROBLEMS, PLAYGROUND_TEMPLATES } from "./lib/problems";
-import { executeCode, checkHealth } from "./lib/api";
+import {
+  executeCode,
+  checkHealth,
+  fetchCurrentUser,
+  fetchProblems,
+  fetchSubmissions,
+  saveSubmission,
+  setToken,
+} from "./lib/api";
 
 function normalizeOutput(s) {
   if (!s) return "";
@@ -13,6 +23,10 @@ function normalizeOutput(s) {
 }
 
 export default function App() {
+  const [user, setUser] = useState(null);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [problems, setProblems] = useState(PROBLEMS);
+  const [adminOpen, setAdminOpen] = useState(false);
   const [mode, setMode] = useState("problem"); // "problem" | "playground"
   const [language, setLanguage] = useState("cpp");
   const [problem, setProblem] = useState(PROBLEMS[0]);
@@ -35,6 +49,35 @@ export default function App() {
   // Refs
   const codeRef = useRef(code);
   codeRef.current = code;
+
+  // ── Restore session & load problems/submissions ──
+  useEffect(() => {
+    fetchCurrentUser()
+      .then((u) => setUser(u))
+      .finally(() => setAuthChecked(true));
+  }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    fetchProblems()
+      .then((list) => {
+        if (list?.length) {
+          setProblems(list);
+          setProblem(list[0]);
+          setCode(list[0].starterCode?.[language] || "");
+        }
+      })
+      .catch(() => {});
+    fetchSubmissions()
+      .then((subs) => setSubmissions(subs))
+      .catch(() => {});
+  }, [user]);
+
+  const handleLogout = useCallback(() => {
+    setToken("");
+    setUser(null);
+    setAdminOpen(false);
+  }, []);
 
   // ── Health check loop ──
   useEffect(() => {
@@ -154,6 +197,7 @@ export default function App() {
         }
         return next;
       });
+      saveSubmission(sub).catch(() => {});
     } finally {
       setIsSubmitting(false);
     }
@@ -212,6 +256,40 @@ export default function App() {
     return () => { window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp); };
   }, []);
 
+  if (!authChecked) {
+    return (
+      <div className="w-screen h-screen bg-[#0f1115] text-zinc-400 flex items-center justify-center text-xs">
+        Loading...
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <LoginPage onLogin={(u) => setUser(u)} />;
+  }
+
+  if (adminOpen && user?.role === "admin") {
+    return (
+      <AdminDashboard
+        problems={problems}
+        user={user}
+        onBack={() => setAdminOpen(false)}
+        onLogout={handleLogout}
+        onProblemsChange={(next) => {
+          setProblems(next);
+          if (next.length) {
+            const current = next.find((p) => p.id === problem?.id);
+            if (current) {
+              setProblem(current);
+            } else {
+              switchProblem(next[0]);
+            }
+          }
+        }}
+      />
+    );
+  }
+
   return (
     <div className="flex flex-col w-screen h-screen bg-[var(--color-background)] overflow-hidden">
       <Header
@@ -220,7 +298,7 @@ export default function App() {
         language={language}
         onLanguageChange={switchLanguage}
         problem={problem}
-        problems={PROBLEMS}
+        problems={problems}
         onProblemChange={switchProblem}
         serverStatus={serverStatus}
         isRunning={isRunning}
@@ -228,6 +306,9 @@ export default function App() {
         onRun={handleRun}
         onSubmit={handleSubmit}
         onSettingsOpen={() => setSettingsOpen(true)}
+        user={user}
+        onAdminOpen={() => setAdminOpen(true)}
+        onLogout={handleLogout}
       />
 
       <main className="flex flex-1 overflow-hidden" ref={containerRef}>

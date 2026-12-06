@@ -4,7 +4,114 @@
  * GET  /health   — server health check
  */
 
-const DEFAULT_URL = "https://compile.aksbuilds.site";
+const DEFAULT_URL = import.meta.env.VITE_JUDGE_URL || "http://localhost:3000";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
+function getToken() {
+  try {
+    return localStorage.getItem("pxj_token") || "";
+  } catch {
+    return "";
+  }
+}
+
+export function setToken(token) {
+  try {
+    if (token) localStorage.setItem("pxj_token", token);
+    else localStorage.removeItem("pxj_token");
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
+function authHeaders() {
+  const token = getToken();
+  return token
+    ? { "Content-Type": "application/json", Authorization: `Bearer ${token}` }
+    : { "Content-Type": "application/json" };
+}
+
+export async function loginUser(username, password) {
+  const res = await fetch(`${API_URL}/api/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Login failed");
+  setToken(data.token);
+  return data.user;
+}
+
+export async function fetchCurrentUser() {
+  const token = getToken();
+  if (!token) return null;
+  try {
+    const res = await fetch(`${API_URL}/api/auth/me`, { headers: authHeaders() });
+    if (!res.ok) {
+      setToken("");
+      return null;
+    }
+    const data = await res.json();
+    return data.user;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchProblems() {
+  const res = await fetch(`${API_URL}/api/problems`);
+  if (!res.ok) throw new Error("Failed to load problems");
+  return res.json();
+}
+
+export async function createProblem(problem) {
+  const res = await fetch(`${API_URL}/api/problems`, {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify(problem),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to create problem");
+  return data;
+}
+
+export async function updateProblem(id, problem) {
+  const res = await fetch(`${API_URL}/api/problems/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    headers: authHeaders(),
+    body: JSON.stringify(problem),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to update problem");
+  return data;
+}
+
+export async function deleteProblem(id) {
+  const res = await fetch(`${API_URL}/api/problems/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+    headers: authHeaders(),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to delete problem");
+  return data;
+}
+
+export async function fetchSubmissions() {
+  const res = await fetch(`${API_URL}/api/submissions`, { headers: authHeaders() });
+  if (!res.ok) throw new Error("Failed to load submissions");
+  return res.json();
+}
+
+export async function saveSubmission(sub) {
+  const res = await fetch(`${API_URL}/api/submissions`, {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify(sub),
+  });
+  if (!res.ok) throw new Error("Failed to save submission");
+  return res.json();
+}
 
 function getBaseUrl() {
   try {

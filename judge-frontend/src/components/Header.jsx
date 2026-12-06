@@ -12,6 +12,9 @@ export default function Header({
   onRun,
   onSubmit,
   onSettingsOpen,
+  user,
+  onAdminOpen,
+  onLogout,
 }) {
   return (
     <header className="h-11 px-3 flex items-center justify-between border-b border-white/10 bg-[#16181d] text-zinc-200 flex-shrink-0 select-none">
@@ -123,6 +126,27 @@ export default function Header({
         >
           Settings
         </button>
+
+        {user?.role === "admin" && (
+          <button
+            type="button"
+            onClick={onAdminOpen}
+            className="text-xs px-2.5 py-1 rounded-md border border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 transition-colors"
+          >
+            Admin
+          </button>
+        )}
+
+        {user && (
+          <button
+            type="button"
+            onClick={onLogout}
+            className="text-xs px-2.5 py-1 rounded-md border border-white/10 text-zinc-400 hover:text-rose-300 hover:bg-zinc-800 transition-colors"
+            title={`Signed in as ${user.username} (${user.role})`}
+          >
+            Logout ({user.username})
+          </button>
+        )}
       </div>
     </header>
   );
