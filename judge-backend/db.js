@@ -10,27 +10,6 @@ export const pool = new Pool({
     : { rejectUnauthorized: false },
 });
 
-const INITIAL_PROBLEMS = [
-  {
-    id: "two-sum",
-    title: "Two Sum",
-    difficulty: "Easy",
-    description:
-      "Given two integers a and b from standard input, output their sum a + b.",
-    starterCode: {
-      cpp: `#include <iostream>\nusing namespace std;\n\nint main() {\n    int a, b;\n    cin >> a >> b;\n    cout << a + b;\n    return 0;\n}\n`,
-      python: `a, b = map(int, input().split())\nprint(a + b)\n`,
-      javascript: `const fs = require("fs");\nconst [a, b] = fs.readFileSync(0, "utf8").trim().split(/\\s+/).map(Number);\nconsole.log(a + b);\n`,
-      java: `import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int a = sc.nextInt(), b = sc.nextInt();\n        System.out.println(a + b);\n    }\n}\n`,
-    },
-    testcases: [
-      { input: "2 3", expectedOutput: "5" },
-      { input: "20 25", expectedOutput: "45" },
-      { input: "-5 12", expectedOutput: "7" },
-    ],
-  },
-];
-
 export async function initDb() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS users (
@@ -38,8 +17,13 @@ export async function initDb() {
       username TEXT UNIQUE NOT NULL,
       password_hash TEXT NOT NULL,
       role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
+      display_name TEXT DEFAULT '',
+      bio TEXT DEFAULT '',
       created_at TIMESTAMPTZ DEFAULT NOW()
     );
+
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS display_name TEXT DEFAULT '';
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS bio TEXT DEFAULT '';
 
     CREATE TABLE IF NOT EXISTS problems (
       id TEXT PRIMARY KEY,
@@ -84,23 +68,4 @@ export async function initDb() {
      ON CONFLICT (username) DO NOTHING`,
     ["admin", adminHash]
   );
-
-  // Seed initial problems if empty
-  const { rows } = await pool.query("SELECT COUNT(*)::int AS count FROM problems");
-  if (rows[0].count === 0) {
-    for (const p of INITIAL_PROBLEMS) {
-      await pool.query(
-        `INSERT INTO problems (id, title, difficulty, description, starter_code, testcases)
-         VALUES ($1, $2, $3, $4, $5::jsonb, $6::jsonb)`,
-        [
-          p.id,
-          p.title,
-          p.difficulty,
-          p.description,
-          JSON.stringify(p.starterCode),
-          JSON.stringify(p.testcases),
-        ]
-      );
-    }
-  }
 }

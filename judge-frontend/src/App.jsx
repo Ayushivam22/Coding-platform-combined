@@ -6,7 +6,8 @@ import ConsolePane from "./components/ConsolePane";
 import SettingsModal from "./components/SettingsModal";
 import LoginPage from "./components/LoginPage";
 import AdminDashboard from "./components/AdminDashboard";
-import { PROBLEMS, PLAYGROUND_TEMPLATES } from "./lib/problems";
+import UserDashboard from "./components/UserDashboard";
+import { PLAYGROUND_TEMPLATES } from "./lib/problems";
 import {
   executeCode,
   checkHealth,
@@ -14,7 +15,7 @@ import {
   fetchProblems,
   fetchSubmissions,
   saveSubmission,
-  setToken,
+  logoutUser,
 } from "./lib/api";
 
 function normalizeOutput(s) {
@@ -25,12 +26,13 @@ function normalizeOutput(s) {
 export default function App() {
   const [user, setUser] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
-  const [problems, setProblems] = useState(PROBLEMS);
+  const [problems, setProblems] = useState([]);
   const [adminOpen, setAdminOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [mode, setMode] = useState("problem"); // "problem" | "playground"
   const [language, setLanguage] = useState("cpp");
-  const [problem, setProblem] = useState(PROBLEMS[0]);
-  const [code, setCode] = useState(PROBLEMS[0].starterCode.cpp);
+  const [problem, setProblem] = useState(null);
+  const [code, setCode] = useState("");
   const [serverStatus, setServerStatus] = useState({ online: false, latency: null });
   const [isRunning, setIsRunning] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -42,9 +44,7 @@ export default function App() {
   const [stdinValue, setStdinValue] = useState("");
   const [runOutput, setRunOutput] = useState(null);
   const [testResults, setTestResults] = useState(null);
-  const [submissions, setSubmissions] = useState(() => {
-    try { return JSON.parse(localStorage.getItem("pxj_subs") || "[]"); } catch { return []; }
-  });
+  const [submissions, setSubmissions] = useState([]);
 
   // Refs
   const codeRef = useRef(code);
@@ -61,22 +61,34 @@ export default function App() {
     if (!user) return;
     fetchProblems()
       .then((list) => {
-        if (list?.length) {
-          setProblems(list);
-          setProblem(list[0]);
-          setCode(list[0].starterCode?.[language] || "");
+        const items = Array.isArray(list) ? list : [];
+        setProblems(items);
+        if (items.length) {
+          setProblem(items[0]);
+          setCode(items[0].starterCode?.[language] || "");
+        } else {
+          setProblem(null);
+          setCode("");
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        setProblems([]);
+        setProblem(null);
+      });
     fetchSubmissions()
-      .then((subs) => setSubmissions(subs))
-      .catch(() => {});
+      .then((subs) => setSubmissions(Array.isArray(subs) ? subs : []))
+      .catch(() => setSubmissions([]));
   }, [user]);
 
   const handleLogout = useCallback(() => {
-    setToken("");
+    logoutUser();
     setUser(null);
+    setProblems([]);
+    setProblem(null);
+    setSubmissions([]);
+    setCode("");
     setAdminOpen(false);
+    setProfileOpen(false);
   }, []);
 
   // ── Health check loop ──
@@ -89,7 +101,7 @@ export default function App() {
   // ── Switch problem ──
   const switchProblem = useCallback((p) => {
     setProblem(p);
-    setCode(p.starterCode[language] || "");
+    setCode(p?.starterCode?.[language] || "");
     setActiveTestcaseIdx(0);
     setRunOutput(null);
     setTestResults(null);
@@ -99,7 +111,7 @@ export default function App() {
   const switchLanguage = useCallback((lang) => {
     setLanguage(lang);
     if (mode === "problem") {
-      setCode(problem.starterCode[lang] || "");
+      setCode(problem?.starterCode?.[lang] || "");
     } else {
       setCode(PLAYGROUND_TEMPLATES[lang] || "");
     }
@@ -112,7 +124,7 @@ export default function App() {
       setCode(PLAYGROUND_TEMPLATES[language] || "");
       setActiveConsoleTab("stdin");
     } else {
-      setCode(problem.starterCode[language] || "");
+      setCode(problem?.starterCode?.[language] || "");
       setActiveConsoleTab("testcases");
     }
     setRunOutput(null);
@@ -127,7 +139,7 @@ export default function App() {
 
     const stdin = mode === "playground"
       ? stdinValue
-      : (problem.testcases[activeTestcaseIdx]?.input || "");
+      : (problem?.testcases?.[activeTestcaseIdx]?.input || "");
 
     try {
       const res = await executeCode({ language, code: codeRef.current, stdin });
@@ -141,7 +153,7 @@ export default function App() {
 
   // ── Submit (Ctrl+Shift+Enter) ──
   const handleSubmit = useCallback(async () => {
-    if (isSubmitting || mode !== "problem") return;
+    if (isSubmitting || mode !== "problem" || !problem) return;
     setIsSubmitting(true);
     setActiveConsoleTab("results");
 
@@ -175,7 +187,7 @@ export default function App() {
       };
       setTestResults(evaluation);
 
-      // Save to submission history
+      // Save to submission history in PostgreSQL
       const sub = {
         id: Date.now(),
         timestamp: new Date().toISOString(),
@@ -183,21 +195,19 @@ export default function App() {
         problemTitle: problem.title,
         language,
         verdict: overallVerdict,
-        executionTime: totalTime,
+        executionTime: Math.round(totalTime),
         testsPassed: evaluation.testsPassed,
         totalTests: evaluation.totalTests,
         code: codeRef.current,
       };
-      setSubmissions((prev) => {
-        const next = [sub, ...prev].slice(0, 50);
-        try {
-          localStorage.setItem("pxj_subs", JSON.stringify(next));
-        } catch {
-          // Ignore storage access errors
-        }
-        return next;
-      });
-      saveSubmission(sub).catch(() => {});
+      try {
+        const saved = await saveSubmission(sub);
+        sub.id = saved.id;
+        sub.timestamp = saved.timestamp;
+      } catch (saveErr) {
+        console.error("Failed to persist submission:", saveErr);
+      }
+      setSubmissions((prev) => [sub, ...prev].slice(0, 50));
     } finally {
       setIsSubmitting(false);
     }
@@ -284,7 +294,36 @@ export default function App() {
             } else {
               switchProblem(next[0]);
             }
+          } else {
+            setProblem(null);
+            setCode("");
           }
+        }}
+      />
+    );
+  }
+
+  if (profileOpen) {
+    return (
+      <UserDashboard
+        user={user}
+        problems={problems}
+        submissions={submissions}
+        onBack={() => setProfileOpen(false)}
+        onAdminOpen={() => {
+          setProfileOpen(false);
+          setAdminOpen(true);
+        }}
+        onLogout={handleLogout}
+        onOpenSubmission={(sub) => {
+          const targetProblem = problems.find((p) => p.id === sub.problemId);
+          if (targetProblem) {
+            setProblem(targetProblem);
+          }
+          setMode("problem");
+          if (sub.language) setLanguage(sub.language);
+          setCode(sub.code || "");
+          setProfileOpen(false);
         }}
       />
     );
@@ -307,6 +346,7 @@ export default function App() {
         onSubmit={handleSubmit}
         onSettingsOpen={() => setSettingsOpen(true)}
         user={user}
+        onProfileOpen={() => setProfileOpen(true)}
         onAdminOpen={() => setAdminOpen(true)}
         onLogout={handleLogout}
       />
@@ -318,7 +358,7 @@ export default function App() {
             <div style={{ width: `${leftWidth}%` }} className="flex-shrink-0 h-full overflow-hidden">
               <ProblemPane
                 problem={problem}
-                submissions={submissions.filter((s) => s.problemId === problem.id)}
+                submissions={problem ? submissions.filter((s) => s.problemId === problem.id) : []}
                 onRestoreCode={restoreCode}
               />
             </div>
@@ -343,7 +383,7 @@ export default function App() {
               onCodeChange={setCode}
               onLanguageChange={switchLanguage}
               onResetCode={() => {
-                if (mode === "problem") setCode(problem.starterCode[language] || "");
+                if (mode === "problem") setCode(problem?.starterCode?.[language] || "");
                 else setCode(PLAYGROUND_TEMPLATES[language] || "");
               }}
             />

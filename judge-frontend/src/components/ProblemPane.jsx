@@ -9,7 +9,13 @@ const DIFFICULTY_STYLES = {
 export default function ProblemPane({ problem, submissions = [], onRestoreCode }) {
   const [tab, setTab] = useState("description");
 
-  if (!problem) return null;
+  if (!problem) {
+    return (
+      <div className="h-full flex items-center justify-center bg-[#121418] text-zinc-500 border-r border-white/10 p-6 text-xs text-center">
+        No problems found in database.
+      </div>
+    );
+  }
 
   return (
     <div className="h-full flex flex-col bg-[#121418] text-zinc-200 border-r border-white/10">
@@ -72,12 +78,12 @@ export default function ProblemPane({ problem, submissions = [], onRestoreCode }
                     className="p-3 rounded-md border border-white/10 bg-[#16181d] space-y-1.5 text-xs font-mono"
                   >
                     <div>
-                      <span className="text-zinc-500">Input: </span>
-                      <span className="text-zinc-200">{tc.input}</span>
+                      <div className="text-zinc-500 mb-0.5">Input:</div>
+                      <pre className="text-zinc-200 whitespace-pre-wrap">{tc.input}</pre>
                     </div>
                     <div>
-                      <span className="text-zinc-500">Output: </span>
-                      <span className="text-zinc-200">{tc.expectedOutput}</span>
+                      <div className="text-zinc-500 mb-0.5">Output:</div>
+                      <pre className="text-zinc-200 whitespace-pre-wrap">{tc.expectedOutput}</pre>
                     </div>
                   </div>
                 ))}

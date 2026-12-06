@@ -1,0 +1,2213 @@
+{
+  "platform": "Coding Practice Set",
+  "version": 1,
+  "count": 100,
+  "languages": [
+    "cpp",
+    "python",
+    "javascript",
+    "java"
+  ],
+  "problems": [
+    {
+      "id": "two-sum",
+      "title": "Two Sum",
+      "difficulty": "Easy",
+      "description": "Given an array of n integers and a target, print the 0-based indices of two distinct elements whose sum equals the target. Exactly one solution is guaranteed. Input: n, then n integers, then target. Output the two indices in increasing order.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "4\n2 7 11 15\n9",
+          "expectedOutput": "0 1"
+        },
+        {
+          "input": "3\n3 2 4\n6",
+          "expectedOutput": "1 2"
+        }
+      ]
+    },
+    {
+      "id": "maximum-subarray",
+      "title": "Maximum Subarray Sum",
+      "difficulty": "Medium",
+      "description": "Given n integers, find the maximum sum of any non-empty contiguous subarray. Input: n followed by the array. Output the maximum sum.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "9\n-2 1 -3 4 -1 2 1 -5 4",
+          "expectedOutput": "6"
+        },
+        {
+          "input": "5\n-5 -2 -8 -1 -3",
+          "expectedOutput": "-1"
+        }
+      ]
+    },
+    {
+      "id": "best-time-stock",
+      "title": "Best Time to Buy and Sell Stock",
+      "difficulty": "Easy",
+      "description": "Given daily stock prices, choose one day to buy and a later day to sell. Print the maximum possible profit; print 0 if no positive profit is possible. Input: n followed by n prices.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "6\n7 1 5 3 6 4",
+          "expectedOutput": "5"
+        },
+        {
+          "input": "5\n7 6 4 3 1",
+          "expectedOutput": "0"
+        }
+      ]
+    },
+    {
+      "id": "contains-duplicate",
+      "title": "Contains Duplicate",
+      "difficulty": "Easy",
+      "description": "Given n integers, print YES if any value appears at least twice; otherwise print NO. Input: n followed by the array.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "5\n1 2 3 1 5",
+          "expectedOutput": "YES"
+        },
+        {
+          "input": "4\n1 2 3 4",
+          "expectedOutput": "NO"
+        }
+      ]
+    },
+    {
+      "id": "product-except-self",
+      "title": "Product of Array Except Self",
+      "difficulty": "Medium",
+      "description": "Given n integers, print an array where position i contains the product of every input element except the element at i. Do not use division. Products fit in a signed 64-bit integer. Input: n followed by the array.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "4\n1 2 3 4",
+          "expectedOutput": "24 12 8 6"
+        },
+        {
+          "input": "3\n2 0 4",
+          "expectedOutput": "0 8 0"
+        }
+      ]
+    },
+    {
+      "id": "rotate-array",
+      "title": "Rotate Array",
+      "difficulty": "Medium",
+      "description": "Rotate an array to the right by k positions. Input: n, the n elements, then k. Output the rotated array separated by spaces. If k is larger than n, handle it normally.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "7\n1 2 3 4 5 6 7\n3",
+          "expectedOutput": "5 6 7 1 2 3 4"
+        },
+        {
+          "input": "4\n-1 -100 3 99\n2",
+          "expectedOutput": "3 99 -1 -100"
+        }
+      ]
+    },
+    {
+      "id": "move-zeroes",
+      "title": "Move Zeroes",
+      "difficulty": "Easy",
+      "description": "Move all zero values to the end while preserving the relative order of non-zero values. Input: n followed by the array. Output the resulting array.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "5\n0 1 0 3 12",
+          "expectedOutput": "1 3 12 0 0"
+        },
+        {
+          "input": "4\n0 0 0 1",
+          "expectedOutput": "1 0 0 0"
+        }
+      ]
+    },
+    {
+      "id": "majority-element",
+      "title": "Majority Element",
+      "difficulty": "Easy",
+      "description": "Given an array, find the value that occurs more than floor(n/2) times. Such a value is guaranteed to exist. Input: n followed by the array. Output the majority value.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "7\n2 2 1 1 1 2 2",
+          "expectedOutput": "2"
+        },
+        {
+          "input": "3\n3 3 4",
+          "expectedOutput": "3"
+        }
+      ]
+    },
+    {
+      "id": "missing-number",
+      "title": "Missing Number",
+      "difficulty": "Easy",
+      "description": "An array contains n distinct numbers chosen from 0 through n. Find the one missing number. Input: n followed by n numbers. Output the missing number.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "3\n3 0 1",
+          "expectedOutput": "2"
+        },
+        {
+          "input": "4\n0 1 2 4",
+          "expectedOutput": "3"
+        }
+      ]
+    },
+    {
+      "id": "single-number",
+      "title": "Single Number",
+      "difficulty": "Easy",
+      "description": "Every integer in the array appears exactly twice except one integer, which appears once. Find that integer. Input: n followed by the array.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "5\n4 1 2 1 2",
+          "expectedOutput": "4"
+        },
+        {
+          "input": "1\n7",
+          "expectedOutput": "7"
+        }
+      ]
+    },
+    {
+      "id": "subarray-sum-k",
+      "title": "Subarray Sum Equals K",
+      "difficulty": "Medium",
+      "description": "Count the number of contiguous subarrays whose sum equals k. Input: n, the array, then k. Output the count.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "3\n1 1 1\n2",
+          "expectedOutput": "2"
+        },
+        {
+          "input": "3\n1 2 3\n3",
+          "expectedOutput": "2"
+        }
+      ]
+    },
+    {
+      "id": "merge-intervals",
+      "title": "Merge Overlapping Intervals",
+      "difficulty": "Medium",
+      "description": "Given n intervals, merge all intervals that overlap or touch. Input: n followed by n lines containing start and end. Output merged intervals in increasing order, one interval per line.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "4\n1 3\n2 6\n8 10\n15 18",
+          "expectedOutput": "1 6\n8 10\n15 18"
+        },
+        {
+          "input": "2\n1 4\n4 5",
+          "expectedOutput": "1 5"
+        }
+      ]
+    },
+    {
+      "id": "container-water",
+      "title": "Container With Most Water",
+      "difficulty": "Medium",
+      "description": "Given n non-negative heights, choose two positions that form a container holding the maximum amount of water. The area is width times the smaller height. Input: n followed by heights.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "9\n1 8 6 2 5 4 8 3 7",
+          "expectedOutput": "49"
+        },
+        {
+          "input": "2\n1 1",
+          "expectedOutput": "1"
+        }
+      ]
+    },
+    {
+      "id": "three-sum",
+      "title": "Three Sum",
+      "difficulty": "Medium",
+      "description": "Print all unique triplets whose sum is zero. Sort each triplet in ascending order and print triplets in lexicographic order, one per line. Input: n followed by the array. If none exist, print NONE.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "6\n-1 0 1 2 -1 -4",
+          "expectedOutput": "-1 -1 2\n-1 0 1"
+        },
+        {
+          "input": "3\n1 2 -2",
+          "expectedOutput": "NONE"
+        }
+      ]
+    },
+    {
+      "id": "sort-colors",
+      "title": "Sort Three Colors",
+      "difficulty": "Medium",
+      "description": "Sort an array containing only 0, 1, and 2 in-place order. Input: n followed by the array. Output the sorted values.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "6\n2 0 2 1 1 0",
+          "expectedOutput": "0 0 1 1 2 2"
+        },
+        {
+          "input": "3\n2 0 1",
+          "expectedOutput": "0 1 2"
+        }
+      ]
+    },
+    {
+      "id": "longest-consecutive",
+      "title": "Longest Consecutive Sequence",
+      "difficulty": "Medium",
+      "description": "Find the length of the longest sequence of consecutive integer values in the array. The values need not be adjacent in the input. Input: n followed by the array.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "6\n100 4 200 1 3 2",
+          "expectedOutput": "4"
+        },
+        {
+          "input": "5\n0 3 7 2 5",
+          "expectedOutput": "4"
+        }
+      ]
+    },
+    {
+      "id": "trapping-rain-water",
+      "title": "Trapping Rain Water",
+      "difficulty": "Hard",
+      "description": "Given n non-negative bar heights of width one, calculate how many units of rain water can be trapped. Input: n followed by heights.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "12\n0 1 0 2 1 0 1 3 2 1 2 1",
+          "expectedOutput": "6"
+        },
+        {
+          "input": "6\n4 2 0 3 2 5",
+          "expectedOutput": "9"
+        }
+      ]
+    },
+    {
+      "id": "kth-largest",
+      "title": "Kth Largest Element",
+      "difficulty": "Medium",
+      "description": "Find the kth largest element in an unsorted array. Duplicate values count as separate elements. Input: n, the array, then k. Output the answer.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "6\n3 2 1 5 6 4\n2",
+          "expectedOutput": "5"
+        },
+        {
+          "input": "9\n3 2 3 1 2 4 5 5 6\n4",
+          "expectedOutput": "4"
+        }
+      ]
+    },
+    {
+      "id": "prefix-range-sum",
+      "title": "Range Sum Queries",
+      "difficulty": "Easy",
+      "description": "Given an array and q queries, answer the sum from index l to r inclusive using 0-based indexing. Input: n, array, q, then q lines of l r. Print one sum per line.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "5\n1 2 3 4 5\n3\n0 2\n1 3\n2 4",
+          "expectedOutput": "6\n9\n12"
+        },
+        {
+          "input": "3\n-1 5 2\n2\n0 0\n0 2",
+          "expectedOutput": "-1\n6"
+        }
+      ]
+    },
+    {
+      "id": "binary-search",
+      "title": "Binary Search",
+      "difficulty": "Easy",
+      "description": "Given a sorted array and target x, print the index of x using 0-based indexing, or -1 if it is absent. Input: n, sorted array, then x.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "6\n1 2 4 4 5 7\n5",
+          "expectedOutput": "4"
+        },
+        {
+          "input": "4\n2 4 6 8\n3",
+          "expectedOutput": "-1"
+        }
+      ]
+    },
+    {
+      "id": "search-insert",
+      "title": "Search Insert Position",
+      "difficulty": "Easy",
+      "description": "Given a sorted array and target x, print the index where x is found. If absent, print the index where it should be inserted to keep the array sorted. Use 0-based indexing. Input: n, array, x.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "4\n1 3 5 6\n5",
+          "expectedOutput": "2"
+        },
+        {
+          "input": "4\n1 3 5 6\n2",
+          "expectedOutput": "1"
+        }
+      ]
+    },
+    {
+      "id": "first-last-position",
+      "title": "First and Last Position",
+      "difficulty": "Medium",
+      "description": "Given a sorted array and target x, print the first and last 0-based positions of x. If it does not occur, print -1 -1. Input: n, array, x.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "6\n5 7 7 8 8 10\n8",
+          "expectedOutput": "3 4"
+        },
+        {
+          "input": "6\n5 7 7 8 8 10\n6",
+          "expectedOutput": "-1 -1"
+        }
+      ]
+    },
+    {
+      "id": "sqrt-integer",
+      "title": "Integer Square Root",
+      "difficulty": "Easy",
+      "description": "Given a non-negative integer x, print floor(sqrt(x)) without using a built-in square-root function. Input: x.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "8",
+          "expectedOutput": "2"
+        },
+        {
+          "input": "25",
+          "expectedOutput": "5"
+        }
+      ]
+    },
+    {
+      "id": "rotated-search",
+      "title": "Search in Rotated Sorted Array",
+      "difficulty": "Medium",
+      "description": "A strictly increasing array has been rotated at an unknown pivot. Find target x and print its 0-based index, or -1. Input: n, array, x.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "7\n4 5 6 7 0 1 2\n0",
+          "expectedOutput": "4"
+        },
+        {
+          "input": "5\n4 5 6 7 0\n3",
+          "expectedOutput": "-1"
+        }
+      ]
+    },
+    {
+      "id": "peak-element",
+      "title": "Find a Peak Element",
+      "difficulty": "Medium",
+      "description": "A peak is an element strictly greater than its existing neighbors. Return the index of any peak. The array has no equal adjacent values. Input: n followed by the array.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "4\n1 2 3 1",
+          "expectedOutput": "2"
+        },
+        {
+          "input": "7\n1 2 1 3 5 6 4",
+          "expectedOutput": "5"
+        }
+      ]
+    },
+    {
+      "id": "median-two-sorted",
+      "title": "Median of Two Sorted Arrays",
+      "difficulty": "Hard",
+      "description": "Given two sorted arrays, print their combined median. If the combined length is even, print the average of the two middle values. Input: n m, then n values, then m values. Print an integer without decimal when exact, otherwise one decimal place.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "2 2\n1 3\n2 4",
+          "expectedOutput": "2.5"
+        },
+        {
+          "input": "2 1\n1 2\n3",
+          "expectedOutput": "2"
+        }
+      ]
+    },
+    {
+      "id": "valid-parentheses",
+      "title": "Valid Parentheses",
+      "difficulty": "Easy",
+      "description": "Given a string containing only (), [], and {}, determine whether brackets are correctly matched and nested. Print YES or NO. Input: one bracket string.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "()[]{}",
+          "expectedOutput": "YES"
+        },
+        {
+          "input": "(]",
+          "expectedOutput": "NO"
+        }
+      ]
+    },
+    {
+      "id": "anagram-check",
+      "title": "Valid Anagram",
+      "difficulty": "Easy",
+      "description": "Given two lowercase strings, determine whether one is an anagram of the other. Print YES or NO. Input: two strings on separate lines.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "anagram\nnagaram",
+          "expectedOutput": "YES"
+        },
+        {
+          "input": "rat\ncar",
+          "expectedOutput": "NO"
+        }
+      ]
+    },
+    {
+      "id": "first-unique-char",
+      "title": "First Unique Character",
+      "difficulty": "Easy",
+      "description": "Given a lowercase string, print the 0-based index of its first character that occurs exactly once, or -1 if none exists. Input: one string.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "leetcode",
+          "expectedOutput": "0"
+        },
+        {
+          "input": "aabb",
+          "expectedOutput": "-1"
+        }
+      ]
+    },
+    {
+      "id": "longest-substring-no-repeat",
+      "title": "Longest Substring Without Repeating Characters",
+      "difficulty": "Medium",
+      "description": "Given a string, find the length of its longest substring containing no repeated characters. Input: one line of text.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "abcabcbb",
+          "expectedOutput": "3"
+        },
+        {
+          "input": "bbbbb",
+          "expectedOutput": "1"
+        }
+      ]
+    },
+    {
+      "id": "longest-palindrome",
+      "title": "Longest Palindromic Substring",
+      "difficulty": "Medium",
+      "description": "Find the longest palindromic substring. If multiple answers have the same maximum length, print the leftmost one. Input: one string.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "babad",
+          "expectedOutput": "bab"
+        },
+        {
+          "input": "cbbd",
+          "expectedOutput": "bb"
+        }
+      ]
+    },
+    {
+      "id": "string-compression",
+      "title": "String Compression",
+      "difficulty": "Medium",
+      "description": "Compress consecutive repeated characters by writing each character followed by its run length. A run of length one must also include 1. Input: one string.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "aabcccccaaa",
+          "expectedOutput": "a2b1c5a3"
+        },
+        {
+          "input": "abcd",
+          "expectedOutput": "a1b1c1d1"
+        }
+      ]
+    },
+    {
+      "id": "reverse-words",
+      "title": "Reverse Words in a String",
+      "difficulty": "Medium",
+      "description": "Reverse the order of words in a line. Words are separated by one or more spaces; output words separated by a single space with no leading or trailing spaces. Input: one line.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "  the sky is blue  ",
+          "expectedOutput": "blue is sky the"
+        },
+        {
+          "input": "hello world",
+          "expectedOutput": "world hello"
+        }
+      ]
+    },
+    {
+      "id": "atoi",
+      "title": "String to Integer",
+      "difficulty": "Medium",
+      "description": "Parse a string as a 32-bit signed integer. Ignore leading spaces, read an optional sign and consecutive digits, stop at the first non-digit, and clamp to [-2147483648, 2147483647]. If no digits are read, output 0. Input: one line.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "   -42abc",
+          "expectedOutput": "-42"
+        },
+        {
+          "input": "4193 with words",
+          "expectedOutput": "4193"
+        }
+      ]
+    },
+    {
+      "id": "implement-strstr",
+      "title": "Find First Occurrence",
+      "difficulty": "Easy",
+      "description": "Given strings text and pattern, print the first 0-based index where pattern occurs in text, or -1. Input: text and pattern on separate lines.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "sadbutsad\nsad",
+          "expectedOutput": "0"
+        },
+        {
+          "input": "leetcode\nleeto",
+          "expectedOutput": "-1"
+        }
+      ]
+    },
+    {
+      "id": "minimum-window",
+      "title": "Minimum Window Substring",
+      "difficulty": "Hard",
+      "description": "Given strings s and t, find the shortest substring of s containing every character of t with multiplicity. If several have the same length, print the leftmost. Print an empty line if impossible. Input: s and t on separate lines.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "ADOBECODEBANC\nABC",
+          "expectedOutput": "BANC"
+        },
+        {
+          "input": "a\naa",
+          "expectedOutput": ""
+        }
+      ]
+    },
+    {
+      "id": "climbing-stairs",
+      "title": "Climbing Stairs",
+      "difficulty": "Easy",
+      "description": "You can climb either 1 or 2 steps at a time. Find the number of distinct ways to reach step n. Input: n. Assume n is between 1 and 45.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "2",
+          "expectedOutput": "2"
+        },
+        {
+          "input": "5",
+          "expectedOutput": "8"
+        }
+      ]
+    },
+    {
+      "id": "house-robber",
+      "title": "House Robber",
+      "difficulty": "Medium",
+      "description": "Each array value is the amount of money in a house. You cannot rob adjacent houses. Find the maximum amount you can rob. Input: n followed by values.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "4\n1 2 3 1",
+          "expectedOutput": "4"
+        },
+        {
+          "input": "5\n2 7 9 3 1",
+          "expectedOutput": "12"
+        }
+      ]
+    },
+    {
+      "id": "coin-change",
+      "title": "Coin Change",
+      "difficulty": "Medium",
+      "description": "Given coin denominations and an amount, find the minimum number of coins needed to make that amount. Each coin can be used unlimited times. Print -1 if impossible. Input: n, coin values, amount.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "3\n1 2 5\n11",
+          "expectedOutput": "3"
+        },
+        {
+          "input": "2\n2 4\n3",
+          "expectedOutput": "-1"
+        }
+      ]
+    },
+    {
+      "id": "lis",
+      "title": "Longest Increasing Subsequence",
+      "difficulty": "Medium",
+      "description": "Find the length of the longest strictly increasing subsequence. Elements in a subsequence retain their original order. Input: n followed by values.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "8\n10 9 2 5 3 7 101 18",
+          "expectedOutput": "4"
+        },
+        {
+          "input": "4\n7 7 7 7",
+          "expectedOutput": "1"
+        }
+      ]
+    },
+    {
+      "id": "unique-paths",
+      "title": "Unique Paths",
+      "difficulty": "Medium",
+      "description": "A robot starts at the top-left of an m by n grid and can move only right or down. Count paths to the bottom-right. Input: m n.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "3 7",
+          "expectedOutput": "28"
+        },
+        {
+          "input": "3 2",
+          "expectedOutput": "3"
+        }
+      ]
+    },
+    {
+      "id": "decode-ways",
+      "title": "Decode Ways",
+      "difficulty": "Medium",
+      "description": "Digits map to letters 1 through 26. Count how many ways a digit string can be decoded. A leading zero or invalid zero placement gives 0. Input: one digit string.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "12",
+          "expectedOutput": "2"
+        },
+        {
+          "input": "226",
+          "expectedOutput": "3"
+        }
+      ]
+    },
+    {
+      "id": "word-break",
+      "title": "Word Break",
+      "difficulty": "Medium",
+      "description": "Given a string and a dictionary, determine whether the string can be split into one or more dictionary words. Input: string, then n, then n words. Print YES or NO.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "leetcode\n2\nleet code",
+          "expectedOutput": "YES"
+        },
+        {
+          "input": "catsandog\n5\ncats dog sand and cat",
+          "expectedOutput": "NO"
+        }
+      ]
+    },
+    {
+      "id": "edit-distance",
+      "title": "Edit Distance",
+      "difficulty": "Hard",
+      "description": "Find the minimum number of insertions, deletions, and substitutions required to change string a into string b. Input: two strings on separate lines.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "horse\nros",
+          "expectedOutput": "3"
+        },
+        {
+          "input": "intention\nexecution",
+          "expectedOutput": "5"
+        }
+      ]
+    },
+    {
+      "id": "partition-equal-subset",
+      "title": "Partition Equal Subset Sum",
+      "difficulty": "Medium",
+      "description": "Determine whether the array can be split into two subsets with equal sums. Each element must belong to exactly one subset. Input: n followed by positive integers. Print YES or NO.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "4\n1 5 11 5",
+          "expectedOutput": "YES"
+        },
+        {
+          "input": "4\n1 2 3 5",
+          "expectedOutput": "NO"
+        }
+      ]
+    },
+    {
+      "id": "maximum-product-subarray",
+      "title": "Maximum Product Subarray",
+      "difficulty": "Medium",
+      "description": "Find the largest product of any non-empty contiguous subarray. Input: n followed by integers.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "4\n2 3 -2 4",
+          "expectedOutput": "6"
+        },
+        {
+          "input": "3\n-2 0 -1",
+          "expectedOutput": "0"
+        }
+      ]
+    },
+    {
+      "id": "palindromic-substrings",
+      "title": "Count Palindromic Substrings",
+      "difficulty": "Medium",
+      "description": "Count all palindromic substrings, including repeated occurrences at different positions. Input: one string.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "aaa",
+          "expectedOutput": "6"
+        },
+        {
+          "input": "abc",
+          "expectedOutput": "3"
+        }
+      ]
+    },
+    {
+      "id": "fibonacci",
+      "title": "Fibonacci Number",
+      "difficulty": "Easy",
+      "description": "Print the nth Fibonacci number where F(0)=0 and F(1)=1. Input: n, where 0 <= n <= 90.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "6",
+          "expectedOutput": "8"
+        },
+        {
+          "input": "0",
+          "expectedOutput": "0"
+        }
+      ]
+    },
+    {
+      "id": "power-of-two",
+      "title": "Power of Two",
+      "difficulty": "Easy",
+      "description": "Given an integer n, print YES if it is a positive power of two; otherwise print NO. Input: n.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "16",
+          "expectedOutput": "YES"
+        },
+        {
+          "input": "18",
+          "expectedOutput": "NO"
+        }
+      ]
+    },
+    {
+      "id": "gcd-lcm",
+      "title": "GCD and LCM",
+      "difficulty": "Easy",
+      "description": "Given two positive integers a and b, print their greatest common divisor and least common multiple separated by a space. Input: a b.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "12 18",
+          "expectedOutput": "6 36"
+        },
+        {
+          "input": "7 5",
+          "expectedOutput": "1 35"
+        }
+      ]
+    },
+    {
+      "id": "prime-check",
+      "title": "Prime Number Check",
+      "difficulty": "Easy",
+      "description": "Given integer n, print YES if n is prime and NO otherwise. Input: n.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "29",
+          "expectedOutput": "YES"
+        },
+        {
+          "input": "1",
+          "expectedOutput": "NO"
+        }
+      ]
+    },
+    {
+      "id": "sieve-primes",
+      "title": "Count Primes",
+      "difficulty": "Medium",
+      "description": "Count prime numbers strictly less than n. Input: n.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "10",
+          "expectedOutput": "4"
+        },
+        {
+          "input": "0",
+          "expectedOutput": "0"
+        }
+      ]
+    },
+    {
+      "id": "trailing-zeroes",
+      "title": "Trailing Zeroes in Factorial",
+      "difficulty": "Easy",
+      "description": "Given n, find the number of trailing zeroes in n factorial. Input: n.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "5",
+          "expectedOutput": "1"
+        },
+        {
+          "input": "25",
+          "expectedOutput": "6"
+        }
+      ]
+    },
+    {
+      "id": "pow-x-n",
+      "title": "Fast Power",
+      "difficulty": "Medium",
+      "description": "Given a real number x and integer n, calculate x raised to n. Print the result with exactly five digits after the decimal point. Input: x n. Assume the result fits in the supported numeric range.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "2.00000 10",
+          "expectedOutput": "1024.00000"
+        },
+        {
+          "input": "2.10000 3",
+          "expectedOutput": "9.26100"
+        }
+      ]
+    },
+    {
+      "id": "number-of-1-bits",
+      "title": "Number of Set Bits",
+      "difficulty": "Easy",
+      "description": "Given a non-negative integer n, count the number of 1 bits in its binary representation. Input: n.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "11",
+          "expectedOutput": "3"
+        },
+        {
+          "input": "128",
+          "expectedOutput": "1"
+        }
+      ]
+    },
+    {
+      "id": "reverse-bits",
+      "title": "Reverse Bits",
+      "difficulty": "Easy",
+      "description": "Reverse all 32 bits of an unsigned 32-bit integer and print the resulting unsigned value. Input: n.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "43261596",
+          "expectedOutput": "964176192"
+        },
+        {
+          "input": "1",
+          "expectedOutput": "2147483648"
+        }
+      ]
+    },
+    {
+      "id": "counting-bits",
+      "title": "Counting Bits",
+      "difficulty": "Easy",
+      "description": "For every integer i from 0 through n, print the number of set bits in i. Input: n. Output n+1 space-separated counts.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "5",
+          "expectedOutput": "0 1 1 2 1 2"
+        },
+        {
+          "input": "2",
+          "expectedOutput": "0 1 1"
+        }
+      ]
+    },
+    {
+      "id": "single-number-ii",
+      "title": "Single Number II",
+      "difficulty": "Medium",
+      "description": "Every value appears exactly three times except one value that appears once. Find the unique value. Input: n followed by the array.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "4\n2 2 3 2",
+          "expectedOutput": "3"
+        },
+        {
+          "input": "7\n0 1 0 1 0 1 99",
+          "expectedOutput": "99"
+        }
+      ]
+    },
+    {
+      "id": "hamming-distance",
+      "title": "Hamming Distance",
+      "difficulty": "Easy",
+      "description": "Count the bit positions at which two non-negative integers differ. Input: x y.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "1 4",
+          "expectedOutput": "2"
+        },
+        {
+          "input": "3 1",
+          "expectedOutput": "1"
+        }
+      ]
+    },
+    {
+      "id": "climbing-grid-obstacles",
+      "title": "Unique Paths With Obstacles",
+      "difficulty": "Medium",
+      "description": "A grid uses 0 for open cells and 1 for blocked cells. Starting at the top-left, move only right or down. Count paths to the bottom-right. Input: m n followed by m rows of n values.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "3 3\n0 0 0\n0 1 0\n0 0 0",
+          "expectedOutput": "2"
+        },
+        {
+          "input": "2 2\n0 1\n0 0",
+          "expectedOutput": "1"
+        }
+      ]
+    },
+    {
+      "id": "flood-fill",
+      "title": "Flood Fill",
+      "difficulty": "Easy",
+      "description": "Given an m by n image, a starting cell (sr,sc), and a new color, replace the 4-directionally connected region having the starting cell's original color. Input: m n, image rows, then sr sc newColor. Output the updated image.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "3 3\n1 1 1\n1 1 0\n1 0 1\n1 1 2",
+          "expectedOutput": "2 2 2\n2 2 0\n2 0 1"
+        },
+        {
+          "input": "2 2\n0 0\n0 0\n0 0 3",
+          "expectedOutput": "3 3\n3 3"
+        }
+      ]
+    },
+    {
+      "id": "number-of-islands",
+      "title": "Number of Islands",
+      "difficulty": "Medium",
+      "description": "A grid contains 0s (water) and 1s (land). Count groups of land connected horizontally or vertically. Input: m n followed by m binary strings of length n. Output the island count.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "4 5\n11000\n11000\n00100\n00011",
+          "expectedOutput": "3"
+        },
+        {
+          "input": "1 1\n1",
+          "expectedOutput": "1"
+        }
+      ]
+    },
+    {
+      "id": "rotting-oranges",
+      "title": "Rotting Oranges",
+      "difficulty": "Medium",
+      "description": "A grid contains 0 for empty, 1 for fresh, and 2 for rotten oranges. Each minute, rotten oranges infect adjacent fresh oranges. Print minutes until all possible oranges rot, or -1 if some fresh orange can never rot. Input: m n then grid.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "3 3\n2 1 1\n1 1 0\n0 1 1",
+          "expectedOutput": "4"
+        },
+        {
+          "input": "1 2\n0 2",
+          "expectedOutput": "0"
+        }
+      ]
+    },
+    {
+      "id": "course-schedule",
+      "title": "Course Schedule",
+      "difficulty": "Medium",
+      "description": "There are n courses labeled 0 to n-1 and prerequisite pairs (a,b), meaning b must be completed before a. Determine whether all courses can be completed. Input: n m followed by m pairs a b. Print YES or NO.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "2 1\n1 0",
+          "expectedOutput": "YES"
+        },
+        {
+          "input": "2 2\n1 0\n0 1",
+          "expectedOutput": "NO"
+        }
+      ]
+    },
+    {
+      "id": "topological-sort",
+      "title": "Topological Ordering",
+      "difficulty": "Medium",
+      "description": "Given a directed acyclic graph with vertices 0 through n-1, print a valid topological ordering. If multiple are possible, print the lexicographically smallest ordering. Input: n m followed by directed edges u v.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "4 3\n0 1\n0 2\n1 3",
+          "expectedOutput": "0 1 2 3"
+        },
+        {
+          "input": "1 0",
+          "expectedOutput": "0"
+        }
+      ]
+    },
+    {
+      "id": "connected-components",
+      "title": "Connected Components",
+      "difficulty": "Easy",
+      "description": "Given an undirected graph with n vertices labeled 0 through n-1, count its connected components. Input: n m followed by m edges u v.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "5 2\n0 1\n3 4",
+          "expectedOutput": "3"
+        },
+        {
+          "input": "4 3\n0 1\n1 2\n2 3",
+          "expectedOutput": "1"
+        }
+      ]
+    },
+    {
+      "id": "shortest-path-unweighted",
+      "title": "Shortest Path in Unweighted Graph",
+      "difficulty": "Medium",
+      "description": "Given an undirected graph, find the minimum number of edges from source s to target t. Print -1 if unreachable. Input: n m, m edges, then s t.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "5 5\n0 1\n0 2\n1 3\n2 3\n3 4\n0 4",
+          "expectedOutput": "3"
+        },
+        {
+          "input": "3 1\n0 1\n0 2",
+          "expectedOutput": "-1"
+        }
+      ]
+    },
+    {
+      "id": "dijkstra",
+      "title": "Dijkstra Shortest Paths",
+      "difficulty": "Medium",
+      "description": "Given a connected or disconnected undirected graph with non-negative edge weights, print the shortest distance from source s to every vertex. Print -1 for unreachable vertices. Input: n m, m lines u v w, then s.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "5 6\n0 1 2\n0 2 4\n1 2 1\n1 3 7\n2 4 3\n3 4 1\n0",
+          "expectedOutput": "0 2 3 7 6"
+        },
+        {
+          "input": "3 1\n0 1 5\n2",
+          "expectedOutput": "-1 -1 0"
+        }
+      ]
+    },
+    {
+      "id": "cycle-undirected",
+      "title": "Detect Cycle in Undirected Graph",
+      "difficulty": "Medium",
+      "description": "Given an undirected graph, determine whether it contains a cycle. Self-loops and parallel edges count as cycles. Input: n m followed by m edges. Print YES or NO.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "3 3\n0 1\n1 2\n2 0",
+          "expectedOutput": "YES"
+        },
+        {
+          "input": "3 2\n0 1\n1 2",
+          "expectedOutput": "NO"
+        }
+      ]
+    },
+    {
+      "id": "bipartite-graph",
+      "title": "Is Graph Bipartite?",
+      "difficulty": "Medium",
+      "description": "Determine whether an undirected graph's vertices can be colored using two colors so adjacent vertices always have different colors. The graph may be disconnected. Input: n m followed by edges. Print YES or NO.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "4 4\n0 1\n0 3\n2 1\n2 3",
+          "expectedOutput": "YES"
+        },
+        {
+          "input": "3 3\n0 1\n1 2\n2 0",
+          "expectedOutput": "NO"
+        }
+      ]
+    },
+    {
+      "id": "number-of-provinces",
+      "title": "Number of Provinces",
+      "difficulty": "Medium",
+      "description": "Given an n by n adjacency matrix for an undirected graph, count its connected components. Input: n followed by n rows of n binary values.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "3\n1 1 0\n1 1 0\n0 0 1",
+          "expectedOutput": "2"
+        },
+        {
+          "input": "1\n1",
+          "expectedOutput": "1"
+        }
+      ]
+    },
+    {
+      "id": "minimum-spanning-tree",
+      "title": "Minimum Spanning Tree Weight",
+      "difficulty": "Medium",
+      "description": "Given a connected undirected weighted graph, find the total weight of a minimum spanning tree. Input: n m followed by m edges u v w. Vertices are 0-based.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "4 5\n0 1 10\n0 2 6\n0 3 5\n1 3 15\n2 3 4",
+          "expectedOutput": "19"
+        },
+        {
+          "input": "2 1\n0 1 7",
+          "expectedOutput": "7"
+        }
+      ]
+    },
+    {
+      "id": "word-ladder-length",
+      "title": "Word Ladder Length",
+      "difficulty": "Hard",
+      "description": "Transform beginWord into endWord by changing one character at a time, with every intermediate word in the given dictionary. Print the minimum number of words in such a sequence, including both endpoints, or 0 if impossible. Input: beginWord endWord, n, then n words.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "hit cog\n6\nhot dot dog lot log cog",
+          "expectedOutput": "5"
+        },
+        {
+          "input": "hit cog\n5\nhot dot dog lot log",
+          "expectedOutput": "0"
+        }
+      ]
+    },
+    {
+      "id": "subsets",
+      "title": "Generate All Subsets",
+      "difficulty": "Medium",
+      "description": "Print every subset of the given array exactly once. Sort values inside each subset and print subsets in lexicographic order; print an empty subset as {}. Input: n followed by distinct integers.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "3\n1 2 3",
+          "expectedOutput": "{}\n{1}\n{1,2}\n{1,2,3}\n{1,3}\n{2}\n{2,3}\n{3}"
+        },
+        {
+          "input": "1\n5",
+          "expectedOutput": "{}\n{5}"
+        }
+      ]
+    },
+    {
+      "id": "permutations",
+      "title": "Generate Permutations",
+      "difficulty": "Medium",
+      "description": "Print all permutations of n distinct integers in lexicographic order, one permutation per line. Input: n followed by the integers.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "3\n1 2 3",
+          "expectedOutput": "1 2 3\n1 3 2\n2 1 3\n2 3 1\n3 1 2\n3 2 1"
+        },
+        {
+          "input": "1\n9",
+          "expectedOutput": "9"
+        }
+      ]
+    },
+    {
+      "id": "combination-sum",
+      "title": "Combination Sum",
+      "difficulty": "Medium",
+      "description": "Given distinct positive candidates and a target, print all unique combinations whose values sum to target. A value may be used unlimited times. Sort each combination and print combinations lexicographically; print NONE if no combination exists. Input: n, candidates, target.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "4\n2 3 6 7\n7",
+          "expectedOutput": "2 2 3\n7"
+        },
+        {
+          "input": "2\n2 4\n3",
+          "expectedOutput": "NONE"
+        }
+      ]
+    },
+    {
+      "id": "n-queens-count",
+      "title": "N Queens Count",
+      "difficulty": "Hard",
+      "description": "Count the ways to place n queens on an n by n chessboard so that no two queens attack each other. Input: n. Assume 1 <= n <= 14.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "4",
+          "expectedOutput": "2"
+        },
+        {
+          "input": "1",
+          "expectedOutput": "1"
+        }
+      ]
+    },
+    {
+      "id": "word-search",
+      "title": "Word Search",
+      "difficulty": "Medium",
+      "description": "Given a character grid and a word, determine whether the word can be formed by adjacent horizontal or vertical cells without reusing a cell. Input: m n, m rows of characters, then the word. Print YES or NO.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "3 4\nABCE\nSFCS\nADEE\nABCCED",
+          "expectedOutput": "YES"
+        },
+        {
+          "input": "3 4\nABCE\nSFCS\nADEE\nABCB",
+          "expectedOutput": "NO"
+        }
+      ]
+    },
+    {
+      "id": "combination-n-choose-k",
+      "title": "Combinations",
+      "difficulty": "Medium",
+      "description": "Print all combinations of k distinct numbers chosen from 1 through n. Print each combination in increasing order, with combinations lexicographically ordered. Input: n k.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "4 2",
+          "expectedOutput": "1 2\n1 3\n1 4\n2 3\n2 4\n3 4"
+        },
+        {
+          "input": "3 1",
+          "expectedOutput": "1\n2\n3"
+        }
+      ]
+    },
+    {
+      "id": "next-permutation",
+      "title": "Next Permutation",
+      "difficulty": "Medium",
+      "description": "Rearrange the array into the next lexicographically greater permutation. If no greater permutation exists, rearrange it into ascending order. Input: n followed by the array.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "3\n1 2 3",
+          "expectedOutput": "1 3 2"
+        },
+        {
+          "input": "3\n3 2 1",
+          "expectedOutput": "1 2 3"
+        }
+      ]
+    },
+    {
+      "id": "daily-temperatures",
+      "title": "Daily Temperatures",
+      "difficulty": "Medium",
+      "description": "For each day, find how many days must pass until a warmer temperature. If no warmer day exists, output 0 for that day. Input: n followed by temperatures.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "8\n73 74 75 71 69 72 76 73",
+          "expectedOutput": "1 1 4 2 1 1 0 0"
+        },
+        {
+          "input": "4\n30 40 50 60",
+          "expectedOutput": "1 1 1 0"
+        }
+      ]
+    },
+    {
+      "id": "largest-rectangle",
+      "title": "Largest Rectangle in Histogram",
+      "difficulty": "Hard",
+      "description": "Given n bar heights of width one, find the largest rectangular area that can fit entirely within the histogram. Input: n followed by heights.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "6\n2 1 5 6 2 3",
+          "expectedOutput": "10"
+        },
+        {
+          "input": "2\n2 4",
+          "expectedOutput": "4"
+        }
+      ]
+    },
+    {
+      "id": "min-stack",
+      "title": "Min Stack",
+      "difficulty": "Medium",
+      "description": "Process q operations on a stack. Operations are PUSH x, POP, TOP, and MIN. POP removes the top; TOP prints the top; MIN prints the minimum. TOP and MIN are only called on a non-empty stack. Input: q followed by operations. Print one result per TOP or MIN operation.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "7\nPUSH 3\nPUSH 5\nMIN\nPUSH 2\nMIN\nPOP\nTOP",
+          "expectedOutput": "3\n2\n5"
+        },
+        {
+          "input": "3\nPUSH -1\nMIN\nTOP",
+          "expectedOutput": "-1\n-1"
+        }
+      ]
+    },
+    {
+      "id": "sliding-window-maximum",
+      "title": "Sliding Window Maximum",
+      "difficulty": "Hard",
+      "description": "Given an array and window size k, print the maximum value in every contiguous window of length k. Input: n, array, k.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "8\n1 3 -1 -3 5 3 6 7\n3",
+          "expectedOutput": "3 3 5 5 6 7"
+        },
+        {
+          "input": "4\n1 -1 2 3\n2",
+          "expectedOutput": "1 2 3"
+        }
+      ]
+    },
+    {
+      "id": "lru-cache",
+      "title": "LRU Cache",
+      "difficulty": "Medium",
+      "description": "Implement a least-recently-used cache of capacity c. Process q commands: PUT key value, GET key. GET prints the value or -1. A successful GET and every PUT mark the key as most recently used. Evict the least recently used key when full. Input: c q followed by commands.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "2 7\nPUT 1 1\nPUT 2 2\nGET 1\nPUT 3 3\nGET 2\nPUT 4 4\nGET 1",
+          "expectedOutput": "1\n-1\n-1"
+        },
+        {
+          "input": "1 3\nPUT 1 10\nGET 1\nGET 2",
+          "expectedOutput": "10\n-1"
+        }
+      ]
+    },
+    {
+      "id": "kth-smallest-bst",
+      "title": "Kth Smallest in BST",
+      "difficulty": "Medium",
+      "description": "Given a binary search tree inserted in the order provided, find its kth smallest value. Input: n, n distinct values to insert, then k. Output the kth smallest value.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "6\n5 3 6 2 4 1\n3",
+          "expectedOutput": "3"
+        },
+        {
+          "input": "3\n2 1 3\n1",
+          "expectedOutput": "1"
+        }
+      ]
+    },
+    {
+      "id": "level-order-tree",
+      "title": "Binary Tree Level Order Traversal",
+      "difficulty": "Medium",
+      "description": "A binary tree is given in level order, using -1 to represent a missing child. Print the values level by level, with each level on its own line. Input: n followed by n level-order values.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "7\n3 9 20 -1 -1 15 7",
+          "expectedOutput": "3\n9 20\n15 7"
+        },
+        {
+          "input": "1\n1",
+          "expectedOutput": "1"
+        }
+      ]
+    },
+    {
+      "id": "validate-bst",
+      "title": "Validate Binary Search Tree",
+      "difficulty": "Medium",
+      "description": "Given a binary tree in level order, with -1 representing a missing node, determine whether it is a valid BST. Duplicate values are not allowed. Input: n followed by level-order values. Print YES or NO.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "3\n2 1 3",
+          "expectedOutput": "YES"
+        },
+        {
+          "input": "3\n5 1 4",
+          "expectedOutput": "NO"
+        }
+      ]
+    },
+    {
+      "id": "diameter-binary-tree",
+      "title": "Diameter of Binary Tree",
+      "difficulty": "Easy",
+      "description": "Given a binary tree in level order, with -1 for missing nodes, find its diameter measured in number of edges on the longest path between any two nodes. Input: n followed by values.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "5\n1 2 3 4 5",
+          "expectedOutput": "3"
+        },
+        {
+          "input": "1\n1",
+          "expectedOutput": "0"
+        }
+      ]
+    },
+    {
+      "id": "invert-binary-tree",
+      "title": "Invert Binary Tree",
+      "difficulty": "Easy",
+      "description": "Given a binary tree in level order, with -1 for missing nodes, swap the left and right child of every node. Print the resulting level-order traversal, omitting trailing missing markers. Input: n followed by values.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "7\n4 2 7 1 3 6 9",
+          "expectedOutput": "4 7 2 9 6 3 1"
+        },
+        {
+          "input": "3\n2 1 3",
+          "expectedOutput": "2 3 1"
+        }
+      ]
+    },
+    {
+      "id": "same-tree",
+      "title": "Same Tree",
+      "difficulty": "Easy",
+      "description": "Two binary trees are given in level order, each using -1 for missing nodes. Determine whether they have identical structure and values. Input: n1, first tree values, n2, second tree values. Print YES or NO.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "3\n1 2 3\n3\n1 2 3",
+          "expectedOutput": "YES"
+        },
+        {
+          "input": "2\n1 2\n2\n1 -1",
+          "expectedOutput": "NO"
+        }
+      ]
+    },
+    {
+      "id": "balanced-binary-tree",
+      "title": "Balanced Binary Tree",
+      "difficulty": "Easy",
+      "description": "A binary tree is height-balanced if the heights of its left and right subtrees differ by at most one at every node. The tree is given in level order with -1 for missing nodes. Print YES or NO. Input: n followed by values.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "3\n3 9 20 -1 -1 15 7",
+          "expectedOutput": "YES"
+        },
+        {
+          "input": "5\n1 2 2 3 3 -1 -1 4 4",
+          "expectedOutput": "NO"
+        }
+      ]
+    },
+    {
+      "id": "implement-queue-stack",
+      "title": "Implement Queue Using Two Stacks",
+      "difficulty": "Easy",
+      "description": "Process q operations on a queue: PUSH x, POP, and FRONT. POP removes the front item; FRONT prints it. POP and FRONT are only used when non-empty. Input: q followed by operations. Print one line for each FRONT operation.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "6\nPUSH 1\nPUSH 2\nFRONT\nPOP\nFRONT\nPOP",
+          "expectedOutput": "1\n2"
+        },
+        {
+          "input": "3\nPUSH 9\nFRONT\nPOP",
+          "expectedOutput": "9"
+        }
+      ]
+    },
+    {
+      "id": "evaluate-rpn",
+      "title": "Evaluate Reverse Polish Notation",
+      "difficulty": "Medium",
+      "description": "Evaluate an expression in Reverse Polish Notation. Tokens are integers or +, -, *, /. Division truncates toward zero. Input: n followed by n tokens. Output the integer result.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "5\n2 1 + 3 *",
+          "expectedOutput": "9"
+        },
+        {
+          "input": "5\n4 13 5 / +",
+          "expectedOutput": "6"
+        }
+      ]
+    },
+    {
+      "id": "basic-calculator",
+      "title": "Basic Calculator",
+      "difficulty": "Hard",
+      "description": "Evaluate an expression containing non-negative integers, plus, minus, parentheses, and spaces. Unary minus is allowed. Input: one line containing the expression. Output its integer value.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "1 + 1",
+          "expectedOutput": "2"
+        },
+        {
+          "input": "2-(5-6)",
+          "expectedOutput": "3"
+        }
+      ]
+    },
+    {
+      "id": "gas-station",
+      "title": "Gas Station",
+      "difficulty": "Medium",
+      "description": "There are n circular stations. gas[i] is fuel available and cost[i] is fuel needed to reach the next station. Find a starting index that completes the circuit, or -1 if impossible. If a solution exists, it is unique. Input: n, gas array, cost array.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "5\n1 2 3 4 5\n3 4 5 1 2",
+          "expectedOutput": "3"
+        },
+        {
+          "input": "3\n2 3 4\n3 4 3",
+          "expectedOutput": "-1"
+        }
+      ]
+    },
+    {
+      "id": "jump-game",
+      "title": "Jump Game",
+      "difficulty": "Medium",
+      "description": "Each array value is the maximum jump length from that position. Determine whether the last index is reachable from index 0. Input: n followed by values. Print YES or NO.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "5\n2 3 1 1 4",
+          "expectedOutput": "YES"
+        },
+        {
+          "input": "5\n3 2 1 0 4",
+          "expectedOutput": "NO"
+        }
+      ]
+    },
+    {
+      "id": "jump-game-ii",
+      "title": "Minimum Jumps",
+      "difficulty": "Medium",
+      "description": "Each value is the maximum jump length from that index. Find the minimum number of jumps needed to reach the last index. It is guaranteed reachable. Input: n followed by values.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "5\n2 3 1 1 4",
+          "expectedOutput": "2"
+        },
+        {
+          "input": "2\n1 1",
+          "expectedOutput": "1"
+        }
+      ]
+    },
+    {
+      "id": "insert-interval",
+      "title": "Insert Interval",
+      "difficulty": "Medium",
+      "description": "Given non-overlapping intervals sorted by start, insert a new interval and merge any overlaps. Input: n, n interval pairs, then the new interval. Output resulting intervals, one per line.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "2\n1 3\n6 9\n2 5",
+          "expectedOutput": "1 5\n6 9"
+        },
+        {
+          "input": "1\n1 5\n2 3",
+          "expectedOutput": "1 5"
+        }
+      ]
+    },
+    {
+      "id": "meeting-rooms",
+      "title": "Meeting Rooms",
+      "difficulty": "Easy",
+      "description": "Given meeting intervals, determine whether a person can attend all meetings without overlap. Intervals are half-open [start,end). Input: n followed by interval pairs. Print YES or NO.",
+      "starterCode": {
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input from stdin and print the required output.\n    return 0;\n}\n",
+        "python": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    # Read the input and print the required output.\n\nif __name__ == '__main__':\n    solve()\n",
+        "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Parse input and print the required output.\n",
+        "java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print the required output.\n    }\n}\n"
+      },
+      "testcases": [
+        {
+          "input": "3\n0 30\n5 10\n15 20",
+          "expectedOutput": "NO"
+        },
+        {
+          "input": "2\n7 10\n2 4",
+          "expectedOutput": "YES"
+        }
+      ]
+    }
+  ]
+}

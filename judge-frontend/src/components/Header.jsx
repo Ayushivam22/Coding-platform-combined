@@ -13,6 +13,7 @@ export default function Header({
   onSubmit,
   onSettingsOpen,
   user,
+  onProfileOpen,
   onAdminOpen,
   onLogout,
 }) {
@@ -138,14 +139,24 @@ export default function Header({
         )}
 
         {user && (
-          <button
-            type="button"
-            onClick={onLogout}
-            className="text-xs px-2.5 py-1 rounded-md border border-white/10 text-zinc-400 hover:text-rose-300 hover:bg-zinc-800 transition-colors"
-            title={`Signed in as ${user.username} (${user.role})`}
-          >
-            Logout ({user.username})
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={onProfileOpen}
+              className="text-xs px-2.5 py-1 rounded-md border border-white/10 text-zinc-200 hover:bg-zinc-800 transition-colors"
+              title="Open Profile Dashboard"
+            >
+              {user.username}
+            </button>
+            <button
+              type="button"
+              onClick={onLogout}
+              className="text-xs px-2.5 py-1 rounded-md border border-white/10 text-zinc-400 hover:text-rose-300 hover:bg-zinc-800 transition-colors"
+              title={`Signed in as ${user.username} (${user.role})`}
+            >
+              Logout
+            </button>
+          </>
         )}
       </div>
     </header>

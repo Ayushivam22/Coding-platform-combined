@@ -13,10 +13,16 @@ function getToken() {
   if (memoryToken) return memoryToken;
   try {
     memoryToken = localStorage.getItem("pxj_token") || "";
-    return memoryToken;
+    if (memoryToken) return memoryToken;
   } catch {
-    return memoryToken;
+    // Ignore storage access errors
   }
+  try {
+    memoryToken = sessionStorage.getItem("pxj_token") || "";
+  } catch {
+    // Ignore storage access errors
+  }
+  return memoryToken;
 }
 
 export function setToken(token) {
@@ -24,6 +30,12 @@ export function setToken(token) {
   try {
     if (token) localStorage.setItem("pxj_token", token);
     else localStorage.removeItem("pxj_token");
+  } catch {
+    // Ignore storage access errors
+  }
+  try {
+    if (token) sessionStorage.setItem("pxj_token", token);
+    else sessionStorage.removeItem("pxj_token");
   } catch {
     // Ignore storage access errors
   }
@@ -40,6 +52,7 @@ export async function loginUser(username, password) {
   const res = await fetch(`${API_URL}/api/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    credentials: "include",
     body: JSON.stringify({ username, password }),
   });
   const data = await res.json();
@@ -48,11 +61,24 @@ export async function loginUser(username, password) {
   return data.user;
 }
 
-export async function fetchCurrentUser() {
-  const token = getToken();
-  if (!token) return null;
+export async function logoutUser() {
+  setToken("");
   try {
-    const res = await fetch(`${API_URL}/api/auth/me`, { headers: authHeaders() });
+    await fetch(`${API_URL}/api/auth/logout`, {
+      method: "POST",
+      credentials: "include",
+    });
+  } catch {
+    // Ignore network errors on logout
+  }
+}
+
+export async function fetchCurrentUser() {
+  try {
+    const res = await fetch(`${API_URL}/api/auth/me`, {
+      headers: authHeaders(),
+      credentials: "include",
+    });
     if (!res.ok) {
       setToken("");
       return null;
@@ -65,7 +91,7 @@ export async function fetchCurrentUser() {
 }
 
 export async function fetchProblems() {
-  const res = await fetch(`${API_URL}/api/problems`);
+  const res = await fetch(`${API_URL}/api/problems`, { credentials: "include" });
   if (!res.ok) throw new Error("Failed to load problems");
   return res.json();
 }
@@ -74,6 +100,7 @@ export async function createProblem(problem) {
   const res = await fetch(`${API_URL}/api/problems`, {
     method: "POST",
     headers: authHeaders(),
+    credentials: "include",
     body: JSON.stringify(problem),
   });
   const data = await res.json();
@@ -85,6 +112,7 @@ export async function updateProblem(id, problem) {
   const res = await fetch(`${API_URL}/api/problems/${encodeURIComponent(id)}`, {
     method: "PUT",
     headers: authHeaders(),
+    credentials: "include",
     body: JSON.stringify(problem),
   });
   const data = await res.json();
@@ -96,6 +124,7 @@ export async function deleteProblem(id) {
   const res = await fetch(`${API_URL}/api/problems/${encodeURIComponent(id)}`, {
     method: "DELETE",
     headers: authHeaders(),
+    credentials: "include",
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || "Failed to delete problem");
@@ -103,7 +132,10 @@ export async function deleteProblem(id) {
 }
 
 export async function fetchSubmissions() {
-  const res = await fetch(`${API_URL}/api/submissions`, { headers: authHeaders() });
+  const res = await fetch(`${API_URL}/api/submissions`, {
+    headers: authHeaders(),
+    credentials: "include",
+  });
   if (!res.ok) throw new Error("Failed to load submissions");
   return res.json();
 }
@@ -112,10 +144,33 @@ export async function saveSubmission(sub) {
   const res = await fetch(`${API_URL}/api/submissions`, {
     method: "POST",
     headers: authHeaders(),
+    credentials: "include",
     body: JSON.stringify(sub),
   });
-  if (!res.ok) throw new Error("Failed to save submission");
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to save submission");
+  return data;
+}
+
+export async function fetchUserProfile() {
+  const res = await fetch(`${API_URL}/api/profile`, {
+    headers: authHeaders(),
+    credentials: "include",
+  });
+  if (!res.ok) throw new Error("Failed to load profile");
   return res.json();
+}
+
+export async function updateUserProfile(payload) {
+  const res = await fetch(`${API_URL}/api/profile`, {
+    method: "PUT",
+    headers: authHeaders(),
+    credentials: "include",
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to update profile");
+  return data;
 }
 
 function getBaseUrl() {
