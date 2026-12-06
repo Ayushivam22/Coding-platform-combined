@@ -66,8 +66,21 @@ export async function loginUser(username, password, role) {
     credentials: "include",
     body: JSON.stringify({ username, password, role }),
   });
-  const data = await res.json();
+  const data = await parseJsonSafe(res);
   if (!res.ok) throw new Error(data.error || "Login failed");
+  setToken(data.token);
+  return data.user;
+}
+
+export async function signupUser({ username, password, displayName }) {
+  const res = await fetch(`${API_URL}/api/auth/signup`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify({ username, password, displayName }),
+  });
+  const data = await parseJsonSafe(res);
+  if (!res.ok) throw new Error(data.error || "Sign up failed");
   setToken(data.token);
   return data.user;
 }

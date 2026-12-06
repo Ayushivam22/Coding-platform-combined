@@ -699,7 +699,7 @@ export default function AdminContestManager({
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Weekly Contest 1"
+                placeholder="Enter contest title"
                 className="w-full px-3.5 py-2 rounded-xl border border-white/10 bg-[#0b0d11] text-zinc-100 focus:outline-none focus:border-emerald-500/40"
               />
             </div>
@@ -709,7 +709,7 @@ export default function AdminContestManager({
                 type="text"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="4 algorithmic challenges in 90 minutes"
+                placeholder="Enter contest description"
                 className="w-full px-3.5 py-2 rounded-xl border border-white/10 bg-[#0b0d11] text-zinc-100 focus:outline-none focus:border-emerald-500/40"
               />
             </div>

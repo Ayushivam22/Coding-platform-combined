@@ -1,25 +1,39 @@
 import { useState } from "react";
 import { Eye, EyeOff, ShieldCheck, User } from "lucide-react";
-import { loginUser } from "../lib/api";
+import { loginUser, signupUser } from "../lib/api";
 import { Spinner } from "./Loaders";
 
 export default function LoginPage({ onLogin }) {
   const [roleTab, setRoleTab] = useState("user"); // "user" | "admin"
+  const [authMode, setAuthMode] = useState("signin"); // "signin" | "signup" (user only)
+  const [displayName, setDisplayName] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const isAdminTab = roleTab === "admin";
+  const isSignup = !isAdminTab && authMode === "signup";
 
   const handleSwitchRole = (nextRole) => {
     setRoleTab(nextRole);
+    if (nextRole === "admin") {
+      setAuthMode("signin");
+    }
     setError("");
+  };
+
+  const handleSwitchAuthMode = (nextMode) => {
+    setAuthMode(nextMode);
+    setError("");
+    setConfirmPassword("");
   };
 
   const fillDemoCredentials = (targetRole) => {
     setRoleTab(targetRole);
+    setAuthMode("signin");
     setError("");
     if (targetRole === "admin") {
       setUsername("admin");
@@ -33,23 +47,37 @@ export default function LoginPage({ onLogin }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+
+    if (isSignup) {
+      if (password.length < 6) {
+        setError("Password must be at least 6 characters.");
+        return;
+      }
+      if (password !== confirmPassword) {
+        setError("Passwords do not match.");
+        return;
+      }
+    }
+
     setLoading(true);
     try {
-      const user = await loginUser(username, password, roleTab);
+      const user = isSignup
+        ? await signupUser({ username, password, displayName })
+        : await loginUser(username, password, roleTab);
       onLogin(user);
     } catch (err) {
-      setError(err.message || "Invalid credentials");
+      setError(err.message || (isSignup ? "Sign up failed" : "Invalid credentials"));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="relative w-screen h-screen bg-[#0b0d11] text-zinc-200 flex items-center justify-center p-6 overflow-hidden">
+    <div className="relative w-screen h-screen bg-[#0b0d11] text-zinc-200 flex items-center justify-center p-6 overflow-y-auto">
       {/* Subtle ambient glow */}
       <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[520px] h-[260px] rounded-full bg-emerald-500/10 blur-[110px]" />
 
-      <div className="relative w-full max-w-[460px] rounded-3xl border border-white/[0.08] bg-[#13161c]/95 backdrop-blur-md p-8 sm:p-9 shadow-2xl space-y-6">
+      <div className="relative w-full max-w-[460px] rounded-3xl border border-white/[0.08] bg-[#13161c]/95 backdrop-blur-md p-8 sm:p-9 shadow-2xl space-y-6 my-auto">
         {/* Brand & Header */}
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-3">
@@ -66,12 +94,14 @@ export default function LoginPage({ onLogin }) {
                   : "bg-emerald-500/10 text-emerald-300/90 border-emerald-500/20"
               }`}
             >
-              {isAdminTab ? "Admin Portal" : "Contestant"}
+              {isAdminTab ? "Admin Portal" : isSignup ? "New Contestant" : "Contestant"}
             </span>
           </div>
           <p className="text-sm text-zinc-400">
             {isAdminTab
               ? "Sign in with your administrator account to manage contests, users, and problems."
+              : isSignup
+              ? "Create your contestant account to solve problems and join live contests."
               : "Sign in to practice coding problems and compete in live contests."}
           </p>
         </div>
@@ -89,7 +119,7 @@ export default function LoginPage({ onLogin }) {
             }`}
           >
             <User className="w-3.5 h-3.5" />
-            User Login
+            User
           </button>
           <button
             type="button"
@@ -106,8 +136,41 @@ export default function LoginPage({ onLogin }) {
           </button>
         </div>
 
+        {/* User Sign In / Sign Up Switcher */}
+        {!isAdminTab && (
+          <div className="flex items-center justify-between text-xs border-b border-white/[0.07] pb-3">
+            <span className="text-zinc-400 font-medium">
+              {isSignup ? "Create a new account" : "Sign in to your account"}
+            </span>
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => handleSwitchAuthMode(isSignup ? "signin" : "signup")}
+              className="text-emerald-400 hover:text-emerald-300 font-medium transition-colors"
+            >
+              {isSignup ? "Already have an account? Sign in" : "Create an account →"}
+            </button>
+          </div>
+        )}
+
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
+          {isSignup && (
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-zinc-300 block">
+                Full Name <span className="text-zinc-500 font-normal">(optional)</span>
+              </label>
+              <input
+                type="text"
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                placeholder="Enter your full name"
+                disabled={loading}
+                className="w-full px-4 py-3 text-sm rounded-2xl border border-white/10 bg-[#0b0d11] text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500/40 focus:ring-2 focus:ring-emerald-500/10 disabled:opacity-60 transition-all"
+              />
+            </div>
+          )}
+
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-zinc-300 block">
               {isAdminTab ? "Admin Username" : "Username"}
@@ -116,7 +179,13 @@ export default function LoginPage({ onLogin }) {
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder={isAdminTab ? "Enter admin username" : "Enter your username"}
+              placeholder={
+                isAdminTab
+                  ? "Enter admin username"
+                  : isSignup
+                  ? "3–30 chars (letters, numbers, _ or -)"
+                  : "Enter your username"
+              }
               required
               disabled={loading}
               className="w-full px-4 py-3 text-sm rounded-2xl border border-white/10 bg-[#0b0d11] text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500/40 focus:ring-2 focus:ring-emerald-500/10 disabled:opacity-60 transition-all"
@@ -130,7 +199,7 @@ export default function LoginPage({ onLogin }) {
                 type={showPassword ? "text" : "password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder={isSignup ? "At least 6 characters" : "••••••••"}
                 required
                 disabled={loading}
                 className="w-full pl-4 pr-11 py-3 text-sm rounded-2xl border border-white/10 bg-[#0b0d11] text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500/40 focus:ring-2 focus:ring-emerald-500/10 disabled:opacity-60 transition-all"
@@ -145,6 +214,23 @@ export default function LoginPage({ onLogin }) {
               </button>
             </div>
           </div>
+
+          {isSignup && (
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-zinc-300 block">
+                Confirm Password
+              </label>
+              <input
+                type={showPassword ? "text" : "password"}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Re-enter password"
+                required
+                disabled={loading}
+                className="w-full px-4 py-3 text-sm rounded-2xl border border-white/10 bg-[#0b0d11] text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500/40 focus:ring-2 focus:ring-emerald-500/10 disabled:opacity-60 transition-all"
+              />
+            </div>
+          )}
 
           {error && (
             <div className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-2xl px-4 py-3">
@@ -164,36 +250,44 @@ export default function LoginPage({ onLogin }) {
             {loading ? (
               <>
                 <Spinner size="sm" />
-                <span>Signing in...</span>
+                <span>{isSignup ? "Creating account..." : "Signing in..."}</span>
               </>
             ) : (
-              <span>{isAdminTab ? "Sign In as Admin" : "Sign In"}</span>
+              <span>
+                {isAdminTab
+                  ? "Sign In as Admin"
+                  : isSignup
+                  ? "Create Account"
+                  : "Sign In"}
+              </span>
             )}
           </button>
         </form>
 
-        {/* Demo Account Quick-Fill */}
-        <div className="pt-4 border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="text-zinc-500">Quick fill demo:</span>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => fillDemoCredentials("user")}
-              className="px-3 py-1 rounded-full border border-white/10 bg-[#0b0d11] text-zinc-300 hover:bg-white/[0.06] font-mono text-[11px] transition-colors"
-            >
-              user / user123
-            </button>
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => fillDemoCredentials("admin")}
-              className="px-3 py-1 rounded-full border border-white/10 bg-[#0b0d11] text-zinc-300 hover:bg-white/[0.06] font-mono text-[11px] transition-colors"
-            >
-              admin / admin123
-            </button>
+        {/* Demo Account Quick-Fill (Sign In mode only) */}
+        {!isSignup && (
+          <div className="pt-4 border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="text-zinc-500">Quick fill demo:</span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => fillDemoCredentials("user")}
+                className="px-3 py-1 rounded-full border border-white/10 bg-[#0b0d11] text-zinc-300 hover:bg-white/[0.06] font-mono text-[11px] transition-colors"
+              >
+                user / user123
+              </button>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => fillDemoCredentials("admin")}
+                className="px-3 py-1 rounded-full border border-white/10 bg-[#0b0d11] text-zinc-300 hover:bg-white/[0.06] font-mono text-[11px] transition-colors"
+              >
+                admin / admin123
+              </button>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

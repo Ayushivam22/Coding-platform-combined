@@ -272,7 +272,7 @@ export default function AdminQuestionsPage({ problems = [], onProblemsChange }) 
                   required
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  placeholder="e.g. Subarray Sum Equals K"
+                  placeholder="Enter problem title"
                   className="w-full px-3.5 py-2 rounded-xl border border-white/10 bg-[#0b0d11] text-zinc-100 focus:outline-none focus:border-emerald-500/40"
                 />
               </div>
