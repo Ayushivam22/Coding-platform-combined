@@ -5,6 +5,7 @@ import {
   registerContest,
 } from "../lib/api";
 import ContestLeaderboardTable, { formatHms } from "./ContestLeaderboardTable";
+import { SkeletonBlock, Spinner, TableSkeleton } from "./Loaders";
 
 const DIFFICULTY_STYLES = {
   Easy: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
@@ -181,7 +182,15 @@ export default function ContestDetailPage({
         )}
 
         {loading ? (
-          <div className="text-xs text-zinc-500 py-16 text-center">Loading contest...</div>
+          <div className="space-y-6">
+            <div className="pb-6 border-b border-white/[0.06] space-y-3">
+              <SkeletonBlock className="h-7 w-56 rounded-full" />
+              <SkeletonBlock className="h-3.5 w-96 rounded-full opacity-70" />
+            </div>
+            <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] overflow-hidden">
+              <TableSkeleton rows={4} cols={4} />
+            </div>
+          </div>
         ) : contest ? (
           <>
             {/* Editorial Contest Header */}
@@ -232,9 +241,10 @@ export default function ContestDetailPage({
                       type="button"
                       disabled={registering}
                       onClick={handleRegister}
-                      className="text-xs px-5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium disabled:opacity-50 transition-colors"
+                      className="inline-flex items-center gap-2 text-xs px-5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium disabled:opacity-50 transition-colors"
                     >
-                      {registering ? "Registering..." : "Register for Contest"}
+                      {registering && <Spinner size="sm" />}
+                      <span>{registering ? "Registering..." : "Register for Contest"}</span>
                     </button>
                   ) : contest.isRegistered ? (
                     <span className="text-xs px-4 py-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 font-medium">

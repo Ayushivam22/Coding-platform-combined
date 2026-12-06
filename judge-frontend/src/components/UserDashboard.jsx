@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { fetchUserProfile, updateUserProfile } from "../lib/api";
+import { Spinner, TableSkeleton } from "./Loaders";
 
 const VERDICT_BADGE = {
   ACCEPTED: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
@@ -385,11 +386,16 @@ export default function UserDashboard({
                   Recent Submissions
                 </h2>
                 {loading && (
-                  <span className="text-[11px] text-zinc-500">Syncing...</span>
+                  <span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-400">
+                    <Spinner size="sm" />
+                    Syncing...
+                  </span>
                 )}
               </div>
 
-              {recentSubmissions.length === 0 ? (
+              {loading && recentSubmissions.length === 0 ? (
+                <TableSkeleton rows={4} cols={4} />
+              ) : recentSubmissions.length === 0 ? (
                 <div className="p-8 text-center text-xs text-zinc-500">
                   No submissions yet. Solve a problem in the IDE to see your activity here.
                 </div>

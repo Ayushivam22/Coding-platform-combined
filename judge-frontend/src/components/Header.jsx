@@ -32,6 +32,7 @@ export default function Header({
 
   const isProblemsSection = path === "/problems" || path.startsWith("/problems/");
   const isContestsSection = path === "/contests" || path.startsWith("/contests/");
+  const isQuestionSetterSection = path === "/admin/questions";
   const isAdminSection = path === "/admin";
 
   useEffect(() => {
@@ -81,7 +82,7 @@ export default function Header({
               ProjectX Judge
             </span>
             {isAdmin && (
-              <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20">
+              <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/[0.06] text-zinc-300 border border-white/10">
                 Admin
               </span>
             )}
@@ -98,6 +99,13 @@ export default function Header({
                   className={navBtnClass(isAdminSection)}
                 >
                   Admin Panel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate("/admin/questions")}
+                  className={navBtnClass(isQuestionSetterSection)}
+                >
+                  Question Setter
                 </button>
                 <button
                   type="button"
@@ -269,16 +277,28 @@ export default function Header({
                   )}
 
                   {isAdmin && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMenuOpen(false);
-                        navigate("/admin");
-                      }}
-                      className="w-full text-left px-3 py-2 rounded-xl text-amber-300 hover:bg-white/[0.05] transition-colors"
-                    >
-                      Admin Panel
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMenuOpen(false);
+                          navigate("/admin");
+                        }}
+                        className="w-full text-left px-3 py-2 rounded-xl text-zinc-100 hover:bg-white/[0.05] transition-colors"
+                      >
+                        Admin Panel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMenuOpen(false);
+                          navigate("/admin/questions");
+                        }}
+                        className="w-full text-left px-3 py-2 rounded-xl text-zinc-300 hover:bg-white/[0.05] transition-colors"
+                      >
+                        Question Setter
+                      </button>
+                    </>
                   )}
 
                   {!isAdmin && (

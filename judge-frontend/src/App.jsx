@@ -7,11 +7,13 @@ import ConsolePane from "./components/ConsolePane";
 import SettingsModal from "./components/SettingsModal";
 import LoginPage from "./components/LoginPage";
 import AdminDashboard from "./components/AdminDashboard";
+import AdminQuestionsPage from "./components/AdminQuestionsPage";
 import UserDashboard from "./components/UserDashboard";
 import SubmissionsPage from "./components/SubmissionsPage";
 import ProblemsPage from "./components/ProblemsPage";
 import ContestsPage from "./components/ContestsPage";
 import ContestDetailPage from "./components/ContestDetailPage";
+import { AppBootSkeleton } from "./components/Loaders";
 import { PLAYGROUND_TEMPLATES } from "./lib/problems";
 import {
   executeCode,
@@ -371,11 +373,7 @@ export default function App() {
   }, []);
 
   if (!authChecked) {
-    return (
-      <div className="w-screen h-screen bg-[#0b0d11] text-zinc-400 flex items-center justify-center text-xs">
-        Loading...
-      </div>
-    );
+    return <AppBootSkeleton />;
   }
 
   if (!user) {
@@ -633,8 +631,19 @@ export default function App() {
               <AdminDashboard
                 problems={problems}
                 user={user}
-                onBack={() => navigate("/admin")}
-                onLogout={handleLogout}
+                onOpenQuestionSetter={() => navigate("/admin/questions")}
+              />
+            ) : (
+              <Navigate to="/problems" replace />
+            )
+          }
+        />
+        <Route
+          path="/admin/questions"
+          element={
+            user?.role === "admin" ? (
+              <AdminQuestionsPage
+                problems={problems}
                 onProblemsChange={(next) => {
                   setProblems(next);
                   if (next.length) {

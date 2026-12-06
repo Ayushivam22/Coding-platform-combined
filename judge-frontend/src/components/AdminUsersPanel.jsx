@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Search, User, Trophy, CheckCircle2, ArrowLeft } from "lucide-react";
 import { fetchAdminUsers, fetchAdminUserDetail } from "../lib/api";
+import { SkeletonBlock, TableSkeleton } from "./Loaders";
 
 const VERDICT_BADGE = {
   ACCEPTED: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
@@ -146,15 +147,32 @@ export default function AdminUsersPanel({
         )}
 
         {detailLoading ? (
-          <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] p-10 text-center text-xs text-zinc-500">
-            Loading user details...
+          <div className="space-y-5">
+            <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] p-6 flex items-center gap-4">
+              <SkeletonBlock className="w-12 h-12 rounded-full" />
+              <div className="space-y-2">
+                <SkeletonBlock className="h-4 w-36 rounded-full" />
+                <SkeletonBlock className="h-3 w-48 rounded-full opacity-70" />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="p-4 rounded-2xl border border-white/[0.07] bg-[#13161c] space-y-2">
+                  <SkeletonBlock className="h-3 w-24 rounded-full opacity-70" />
+                  <SkeletonBlock className="h-6 w-14 rounded-full" />
+                </div>
+              ))}
+            </div>
+            <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] overflow-hidden">
+              <TableSkeleton rows={4} cols={4} />
+            </div>
           </div>
         ) : u ? (
           <>
             {/* User Header */}
             <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] p-6 flex flex-wrap items-start justify-between gap-4">
               <div className="flex items-start gap-3.5">
-                <div className="w-11 h-11 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 flex items-center justify-center text-base font-semibold uppercase flex-shrink-0">
+                <div className="w-11 h-11 rounded-full bg-white/[0.07] border border-white/10 text-zinc-200 flex items-center justify-center text-base font-semibold uppercase flex-shrink-0">
                   {u.username?.[0] || "U"}
                 </div>
                 <div className="space-y-1">
@@ -163,10 +181,10 @@ export default function AdminUsersPanel({
                       {u.displayName || u.username}
                     </h2>
                     <span
-                      className={`text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full border ${
+                      className={`text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
                         u.role === "admin"
-                          ? "bg-amber-500/10 text-amber-300 border-amber-500/25"
-                          : "bg-zinc-800 text-zinc-300 border-white/10"
+                          ? "bg-white/[0.08] text-zinc-200 border-white/15"
+                          : "bg-white/[0.04] text-zinc-400 border-white/10"
                       }`}
                     >
                       {u.role}
@@ -186,7 +204,7 @@ export default function AdminUsersPanel({
                 <div className="text-[11px] text-zinc-500 uppercase tracking-wider">
                   Problems Solved
                 </div>
-                <div className="text-2xl font-semibold text-emerald-400 mt-1.5">
+                <div className="text-2xl font-semibold text-zinc-100 mt-1.5">
                   {stats?.problemsSolved ?? 0}
                 </div>
               </div>
@@ -210,7 +228,7 @@ export default function AdminUsersPanel({
                 <div className="text-[11px] text-zinc-500 uppercase tracking-wider">
                   Contests Joined
                 </div>
-                <div className="text-2xl font-semibold text-amber-300 mt-1.5">
+                <div className="text-2xl font-semibold text-zinc-100 mt-1.5">
                   {detail.contests?.length ?? 0}
                 </div>
               </div>
@@ -457,7 +475,7 @@ export default function AdminUsersPanel({
 
       <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] overflow-x-auto">
         {loading ? (
-          <div className="p-10 text-center text-xs text-zinc-500">Loading users...</div>
+          <TableSkeleton rows={5} cols={6} />
         ) : filteredUsers.length === 0 ? (
           <div className="p-10 text-center text-xs text-zinc-500">No users match your filter.</div>
         ) : (
@@ -494,16 +512,16 @@ export default function AdminUsersPanel({
                     <span
                       className={`text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
                         u.role === "admin"
-                          ? "bg-amber-500/10 text-amber-300 border-amber-500/25"
-                          : "bg-white/[0.05] text-zinc-300 border-white/10"
+                          ? "bg-white/[0.08] text-zinc-200 border-white/15"
+                          : "bg-white/[0.04] text-zinc-400 border-white/10"
                       }`}
                     >
                       {u.role}
                     </span>
                   </td>
                   <td className="py-3.5 px-5">
-                    <span className="inline-flex items-center gap-1 text-emerald-400 font-semibold">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span className="inline-flex items-center gap-1.5 text-zinc-200 font-medium">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400/80" />
                       {u.problemsSolved}
                     </span>
                   </td>
@@ -511,8 +529,8 @@ export default function AdminUsersPanel({
                     {u.acceptedSubmissions} AC / {u.totalSubmissions} total
                   </td>
                   <td className="py-3.5 px-5">
-                    <span className="inline-flex items-center gap-1 text-zinc-300">
-                      <Trophy className="w-3.5 h-3.5 text-amber-400" />
+                    <span className="inline-flex items-center gap-1.5 text-zinc-300">
+                      <Trophy className="w-3.5 h-3.5 text-zinc-400" />
                       {u.contestsJoined} ({u.contestSubmissions} subs)
                     </span>
                   </td>

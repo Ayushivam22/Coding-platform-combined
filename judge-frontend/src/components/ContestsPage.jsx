@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Calendar, Clock, Users, FileCode2, ArrowRight } from "lucide-react";
 import { fetchContests, registerContest } from "../lib/api";
+import { CardGridSkeleton, Spinner } from "./Loaders";
 
 const STATUS_BADGE = {
   LIVE: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
@@ -152,7 +153,7 @@ export default function ContestsPage({
         )}
 
         {loading ? (
-          <div className="text-xs text-zinc-500 py-16 text-center">Loading contests...</div>
+          <CardGridSkeleton count={3} />
         ) : visibleContests.length === 0 ? (
           <div className="text-xs text-zinc-500 py-16 text-center">
             No {filter === "ALL" ? "" : filter === "LIVE" ? "ongoing " : `${filter.toLowerCase()} `}contests right now.
@@ -221,9 +222,10 @@ export default function ContestsPage({
                         type="button"
                         disabled={busyId === c.id}
                         onClick={() => handleRegister(c)}
-                        className="px-3.5 py-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 disabled:opacity-50 transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 disabled:opacity-50 transition-colors"
                       >
-                        {busyId === c.id ? "Joining..." : "Register"}
+                        {busyId === c.id && <Spinner size="sm" />}
+                        <span>{busyId === c.id ? "Joining..." : "Register"}</span>
                       </button>
                     )}
                     <button

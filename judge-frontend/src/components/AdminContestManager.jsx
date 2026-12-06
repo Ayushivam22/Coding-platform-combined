@@ -10,6 +10,7 @@ import {
   deleteContest,
 } from "../lib/api";
 import ContestLeaderboardTable, { formatHms } from "./ContestLeaderboardTable";
+import { SkeletonBlock, Spinner, TableSkeleton } from "./Loaders";
 
 const STATUS_BADGE = {
   LIVE: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
@@ -406,14 +407,20 @@ export default function AdminContestManager({
         )}
 
         {inspectLoading ? (
-          <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] p-12 text-center text-xs text-zinc-500">
-            Loading contest standings...
+          <div className="space-y-5">
+            <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] p-6 space-y-3">
+              <SkeletonBlock className="h-5 w-48 rounded-full" />
+              <SkeletonBlock className="h-3 w-80 rounded-full opacity-70" />
+            </div>
+            <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] overflow-hidden">
+              <TableSkeleton rows={5} cols={5} />
+            </div>
           </div>
         ) : c ? (
           <>
             <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] p-6 space-y-2">
               <div className="flex items-center gap-2.5 flex-wrap">
-                <Trophy className="w-4 h-4 text-amber-400" />
+                <Trophy className="w-4 h-4 text-zinc-400" />
                 <h2 className="text-lg font-semibold text-zinc-100">{c.title}</h2>
                 <span
                   className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full border ${
@@ -648,7 +655,7 @@ export default function AdminContestManager({
         <button
           type="button"
           onClick={startNew}
-          className="text-xs font-medium px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white transition-colors"
+          className="text-xs font-medium px-4 py-2 rounded-full bg-zinc-100 hover:bg-white text-zinc-950 transition-colors"
         >
           + New Contest
         </button>
@@ -874,9 +881,10 @@ export default function AdminContestManager({
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-zinc-100 hover:bg-white text-zinc-950 font-medium disabled:opacity-60"
             >
-              {saving ? "Saving..." : editingId ? "Update Contest" : "Create Contest"}
+              {saving && <Spinner size="sm" />}
+              <span>{saving ? "Saving..." : editingId ? "Update Contest" : "Create Contest"}</span>
             </button>
           </div>
         </form>
@@ -897,7 +905,7 @@ export default function AdminContestManager({
           </span>
         </div>
         {loading ? (
-          <div className="p-8 text-center text-xs text-zinc-500">Loading contests...</div>
+          <TableSkeleton rows={4} cols={5} />
         ) : visibleContests.length === 0 ? (
           <div className="p-10 text-center text-xs text-zinc-500">
             No contests found in this view. Click &quot;+ New Contest&quot; to create one.
@@ -952,7 +960,7 @@ export default function AdminContestManager({
                       setInspectContestId(c.id);
                       setInspectTab("leaderboard");
                     }}
-                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium transition-colors"
+                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/10 text-zinc-100 font-medium transition-colors"
                   >
                     <Eye className="w-3.5 h-3.5" />
                     Leaderboard &amp; Details

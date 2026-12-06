@@ -59,12 +59,12 @@ async function parseJsonSafe(res) {
   }
 }
 
-export async function loginUser(username, password) {
+export async function loginUser(username, password, role) {
   const res = await fetch(`${API_URL}/api/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "include",
-    body: JSON.stringify({ username, password }),
+    body: JSON.stringify({ username, password, role }),
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || "Login failed");
