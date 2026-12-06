@@ -4,6 +4,7 @@ import cors from "cors";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { pool, initDb } from "./db.js";
+import { registerContestRoutes } from "./contestRoutes.js";
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -351,6 +352,8 @@ app.put("/api/profile", authMiddleware, async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+
+registerContestRoutes(app, pool, authMiddleware, adminMiddleware);
 
 initDb()
   .then(() => {

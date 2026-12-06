@@ -35,6 +35,7 @@ export default function ProblemsPage({
   problems = [],
   submissions = [],
   onSelectProblem,
+  onContestsOpen,
   onPlaygroundOpen,
   onSubmissionsOpen,
   onDashboardOpen,
@@ -141,67 +142,9 @@ export default function ProblemsPage({
   const paginatedProblems = filteredProblems.slice(startIdx, startIdx + PAGE_SIZE);
 
   return (
-    <div className="flex flex-col w-screen h-screen bg-[#0f1115] text-zinc-200 overflow-hidden">
-      {/* Top Navbar */}
-      <header className="h-11 px-4 flex items-center justify-between border-b border-white/10 bg-[#16181d] flex-shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-sm bg-emerald-400" />
-            <span className="font-semibold text-[13px] tracking-tight text-zinc-100">
-              ProjectX Judge
-            </span>
-          </div>
-          <div className="h-4 w-px bg-white/10" />
-          <nav className="flex items-center gap-1 text-xs">
-            <span className="px-2.5 py-1 rounded-md bg-zinc-800 text-zinc-100 font-medium">
-              Problems
-            </span>
-            <button
-              type="button"
-              onClick={onPlaygroundOpen}
-              className="px-2.5 py-1 rounded-md text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60 transition-colors"
-            >
-              Playground
-            </button>
-            <button
-              type="button"
-              onClick={onSubmissionsOpen}
-              className="px-2.5 py-1 rounded-md text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60 transition-colors"
-            >
-              Submissions
-            </button>
-            <button
-              type="button"
-              onClick={onDashboardOpen}
-              className="px-2.5 py-1 rounded-md text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60 transition-colors"
-            >
-              Dashboard
-            </button>
-          </nav>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {user?.role === "admin" && (
-            <button
-              type="button"
-              onClick={onAdminOpen}
-              className="text-xs px-2.5 py-1 rounded-md border border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 transition-colors"
-            >
-              Admin
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={onLogout}
-            className="text-xs px-2.5 py-1 rounded-md border border-white/10 text-zinc-400 hover:text-rose-300 hover:bg-zinc-800 transition-colors"
-          >
-            Logout ({user?.username})
-          </button>
-        </div>
-      </header>
-
+    <div className="flex-1 overflow-y-auto bg-[#0f1115] text-zinc-200">
       {/* Main Content */}
-      <main className="flex-1 overflow-y-auto p-6 max-w-6xl w-full mx-auto space-y-5">
+      <main className="p-6 max-w-6xl w-full mx-auto space-y-5">
         {/* Overview Bar */}
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-white/10 bg-[#16181d] px-5 py-4">
           <div>
@@ -250,8 +193,8 @@ export default function ProblemsPage({
                 type="button"
                 onClick={() => setDifficultyFilter(d)}
                 className={`px-2.5 py-1 rounded-[5px] transition-colors ${difficultyFilter === d
-                    ? "bg-zinc-800 text-zinc-100 font-medium"
-                    : "text-zinc-400 hover:text-zinc-200"
+                  ? "bg-zinc-800 text-zinc-100 font-medium"
+                  : "text-zinc-400 hover:text-zinc-200"
                   }`}
               >
                 {d === "ALL" ? "All" : d}
@@ -405,8 +348,8 @@ export default function ProblemsPage({
                     type="button"
                     onClick={() => setPage(num)}
                     className={`px-2.5 py-1 rounded-md border transition-colors ${num === currentPage
-                        ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-400 font-medium"
-                        : "border-white/10 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800"
+                      ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-400 font-medium"
+                      : "border-white/10 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800"
                       }`}
                   >
                     {num}

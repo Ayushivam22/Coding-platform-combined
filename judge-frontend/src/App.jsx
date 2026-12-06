@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, useNavigate, useLocation, useParams } from "react-router-dom";
 import Header from "./components/Header";
 import ProblemPane from "./components/ProblemPane";
 import CodeEditorPane from "./components/CodeEditorPane";
@@ -10,6 +10,8 @@ import AdminDashboard from "./components/AdminDashboard";
 import UserDashboard from "./components/UserDashboard";
 import SubmissionsPage from "./components/SubmissionsPage";
 import ProblemsPage from "./components/ProblemsPage";
+import ContestsPage from "./components/ContestsPage";
+import ContestDetailPage from "./components/ContestDetailPage";
 import { PLAYGROUND_TEMPLATES } from "./lib/problems";
 import {
   executeCode,
@@ -18,8 +20,22 @@ import {
   fetchProblems,
   fetchSubmissions,
   saveSubmission,
+  submitContestSolution,
   logoutUser,
 } from "./lib/api";
+
+function ContestDetailRoute({ user, onBackToContests, onSolveProblem, onLogout }) {
+  const { contestId } = useParams();
+  return (
+    <ContestDetailPage
+      contestId={contestId}
+      user={user}
+      onBackToContests={onBackToContests}
+      onSolveProblem={onSolveProblem}
+      onLogout={onLogout}
+    />
+  );
+}
 
 function normalizeOutput(s) {
   if (!s) return "";
@@ -119,6 +135,9 @@ export default function App() {
     }
   }, [mode, problem]);
 
+  const contestIdeMatch = location.pathname.match(/^\/contests\/([^/]+)\/problems\/([^/]+)$/);
+  const activeContestId = contestIdeMatch ? decodeURIComponent(contestIdeMatch[1]) : null;
+
   // ── Sync mode and selected problem with URL route ──
   useEffect(() => {
     if (location.pathname === "/playground" && mode !== "playground") {
@@ -127,6 +146,20 @@ export default function App() {
       setActiveConsoleTab("stdin");
       setRunOutput(null);
       setTestResults(null);
+    } else if (contestIdeMatch) {
+      const slug = decodeURIComponent(contestIdeMatch[2]);
+      const matched = problems.find((p) => p.id === slug);
+      if (matched) {
+        if (mode !== "problem") setMode("problem");
+        if (problem?.id !== matched.id) {
+          setProblem(matched);
+          setCode(matched.starterCode?.[language] || "");
+          setActiveTestcaseIdx(0);
+          setActiveConsoleTab("testcases");
+          setRunOutput(null);
+          setTestResults(null);
+        }
+      }
     } else if (location.pathname.startsWith("/problems/")) {
       const slug = decodeURIComponent(location.pathname.slice("/problems/".length));
       const matched = problems.find((p) => p.id === slug);
@@ -236,11 +269,41 @@ export default function App() {
       } catch (saveErr) {
         console.error("Failed to persist submission:", saveErr);
       }
+      if (activeContestId) {
+        try {
+          await submitContestSolution(activeContestId, {
+            problemId: problem.id,
+            language,
+            verdict: overallVerdict,
+            executionTime: Math.round(totalTime),
+            testsPassed: evaluation.testsPassed,
+            totalTests: evaluation.totalTests,
+            code: codeRef.current,
+          });
+        } catch (contestErr) {
+          setTestResults((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  results: [
+                    ...prev.results,
+                    {
+                      caseNumber: "Contest",
+                      passed: false,
+                      verdict: "CONTEST_NOTICE",
+                      stderr: contestErr.message,
+                    },
+                  ],
+                }
+              : prev
+          );
+        }
+      }
       setSubmissions((prev) => [sub, ...prev].slice(0, 50));
     } finally {
       setIsSubmitting(false);
     }
-  }, [isSubmitting, mode, problem, language]);
+  }, [isSubmitting, mode, problem, language, activeContestId]);
 
   // ── Keyboard shortcuts ──
   useEffect(() => {
@@ -341,180 +404,218 @@ export default function App() {
     switchProblem(p);
     setMode("problem");
     setActiveConsoleTab("testcases");
-    navigate(`/problems/${encodeURIComponent(p.id)}`);
+    if (activeContestId) {
+      navigate(`/contests/${encodeURIComponent(activeContestId)}/problems/${encodeURIComponent(p.id)}`);
+    } else {
+      navigate(`/problems/${encodeURIComponent(p.id)}`);
+    }
+  };
+
+  const openContestProblemInIde = (p, contestObj) => {
+    switchProblem(p);
+    setMode("problem");
+    setActiveConsoleTab("testcases");
+    navigate(`/contests/${encodeURIComponent(contestObj.id)}/problems/${encodeURIComponent(p.id)}`);
   };
 
   const ideView = (
-    <div className="flex flex-col w-screen h-screen bg-[var(--color-background)] overflow-hidden">
+    <main className="flex flex-1 overflow-hidden" ref={containerRef}>
+      {/* Left Pane — Problem Statement */}
+      {mode === "problem" && (
+        <>
+          <div style={{ width: `${leftWidth}%` }} className="flex-shrink-0 h-full overflow-hidden">
+            <ProblemPane
+              problem={problem}
+              submissions={problem ? submissions.filter((s) => s.problemId === problem.id) : []}
+              onRestoreCode={restoreCode}
+            />
+          </div>
+
+          {/* Horizontal Splitter */}
+          <div
+            className="w-1.5 cursor-col-resize hover:bg-primary/30 transition-colors flex-shrink-0 relative group"
+            onMouseDown={() => { isDraggingH.current = true; document.body.style.cursor = "col-resize"; document.body.style.userSelect = "none"; }}
+          >
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-0.5 h-6 bg-border rounded-full group-hover:bg-primary group-hover:h-9 transition-all" />
+          </div>
+        </>
+      )}
+
+      {/* Right Pane — Editor + Console */}
+      <div className="flex-1 flex flex-col min-w-[380px] h-full" ref={rightPaneRef}>
+        {/* Editor */}
+        <div style={{ height: `${editorHeight}%` }} className="flex-shrink-0 flex flex-col overflow-hidden">
+          <CodeEditorPane
+            language={language}
+            code={code}
+            onCodeChange={setCode}
+            onLanguageChange={switchLanguage}
+            onResetCode={() => {
+              if (mode === "problem") setCode(problem?.starterCode?.[language] || "");
+              else setCode(PLAYGROUND_TEMPLATES[language] || "");
+            }}
+          />
+        </div>
+
+        {/* Vertical Splitter */}
+        <div
+          className="h-1.5 cursor-row-resize hover:bg-primary/30 transition-colors flex-shrink-0 relative group"
+          onMouseDown={() => { isDraggingV.current = true; document.body.style.cursor = "row-resize"; document.body.style.userSelect = "none"; }}
+        >
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-0.5 w-6 bg-border rounded-full group-hover:bg-primary group-hover:w-9 transition-all" />
+        </div>
+
+        {/* Console */}
+        <div className="flex-1 flex flex-col overflow-hidden bg-[var(--color-surface-1)] border-t border-border">
+          <ConsolePane
+            mode={mode}
+            problem={problem}
+            activeTab={activeConsoleTab}
+            onTabChange={setActiveConsoleTab}
+            activeTestcaseIdx={activeTestcaseIdx}
+            onTestcaseIdxChange={setActiveTestcaseIdx}
+            stdinValue={stdinValue}
+            onStdinChange={setStdinValue}
+            runOutput={runOutput}
+            testResults={testResults}
+          />
+        </div>
+      </div>
+    </main>
+  );
+
+  return (
+    <div className="flex flex-col w-screen h-screen bg-[#0f1115] overflow-hidden">
       <Header
-        mode={mode}
-        onModeChange={switchMode}
-        onProblemsListOpen={() => navigate("/problems")}
-        language={language}
-        onLanguageChange={switchLanguage}
+        user={user}
         problem={problem}
         problems={problems}
-        onProblemChange={selectProblemAndOpenIde}
+        onSelectProblem={selectProblemAndOpenIde}
+        language={language}
+        onLanguageChange={switchLanguage}
         serverStatus={serverStatus}
         isRunning={isRunning}
         isSubmitting={isSubmitting}
         onRun={handleRun}
         onSubmit={handleSubmit}
         onSettingsOpen={() => setSettingsOpen(true)}
-        user={user}
-        onSubmissionsOpen={() => navigate("/submission")}
-        onProfileOpen={() => navigate("/dashboard")}
-        onAdminOpen={() => navigate("/admin")}
         onLogout={handleLogout}
       />
 
-      <main className="flex flex-1 overflow-hidden" ref={containerRef}>
-        {/* Left Pane — Problem Statement */}
-        {mode === "problem" && (
-          <>
-            <div style={{ width: `${leftWidth}%` }} className="flex-shrink-0 h-full overflow-hidden">
-              <ProblemPane
-                problem={problem}
-                submissions={problem ? submissions.filter((s) => s.problemId === problem.id) : []}
-                onRestoreCode={restoreCode}
-              />
-            </div>
-
-            {/* Horizontal Splitter */}
-            <div
-              className="w-1.5 cursor-col-resize hover:bg-primary/30 transition-colors flex-shrink-0 relative group"
-              onMouseDown={() => { isDraggingH.current = true; document.body.style.cursor = "col-resize"; document.body.style.userSelect = "none"; }}
-            >
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-0.5 h-6 bg-border rounded-full group-hover:bg-primary group-hover:h-9 transition-all" />
-            </div>
-          </>
-        )}
-
-        {/* Right Pane — Editor + Console */}
-        <div className="flex-1 flex flex-col min-w-[380px] h-full" ref={rightPaneRef}>
-          {/* Editor */}
-          <div style={{ height: `${editorHeight}%` }} className="flex-shrink-0 flex flex-col overflow-hidden">
-            <CodeEditorPane
-              language={language}
-              code={code}
-              onCodeChange={setCode}
-              onLanguageChange={switchLanguage}
-              onResetCode={() => {
-                if (mode === "problem") setCode(problem?.starterCode?.[language] || "");
-                else setCode(PLAYGROUND_TEMPLATES[language] || "");
-              }}
-            />
-          </div>
-
-          {/* Vertical Splitter */}
-          <div
-            className="h-1.5 cursor-row-resize hover:bg-primary/30 transition-colors flex-shrink-0 relative group"
-            onMouseDown={() => { isDraggingV.current = true; document.body.style.cursor = "row-resize"; document.body.style.userSelect = "none"; }}
-          >
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-0.5 w-6 bg-border rounded-full group-hover:bg-primary group-hover:w-9 transition-all" />
-          </div>
-
-          {/* Console */}
-          <div className="flex-1 flex flex-col overflow-hidden bg-[var(--color-surface-1)] border-t border-border">
-            <ConsolePane
-              mode={mode}
-              problem={problem}
-              activeTab={activeConsoleTab}
-              onTabChange={setActiveConsoleTab}
-              activeTestcaseIdx={activeTestcaseIdx}
-              onTestcaseIdxChange={setActiveTestcaseIdx}
-              stdinValue={stdinValue}
-              onStdinChange={setStdinValue}
-              runOutput={runOutput}
-              testResults={testResults}
-            />
-          </div>
-        </div>
-      </main>
-
-      {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} onHealthCheck={() => checkHealth().then(setServerStatus)} />}
-    </div>
-  );
-
-  return (
-    <Routes>
-      <Route path="/login" element={<Navigate to="/problems" replace />} />
-      <Route
-        path="/problems"
-        element={
-          <ProblemsPage
-            user={user}
-            problems={problems}
-            submissions={submissions}
-            onSelectProblem={selectProblemAndOpenIde}
-            onPlaygroundOpen={() => switchMode("playground")}
-            onSubmissionsOpen={() => navigate("/submission")}
-            onDashboardOpen={() => navigate("/dashboard")}
-            onAdminOpen={() => navigate("/admin")}
-            onLogout={handleLogout}
-          />
-        }
-      />
-      <Route path="/problems/:problemId" element={ideView} />
-      <Route path="/playground" element={ideView} />
-      <Route
-        path="/dashboard"
-        element={
-          <UserDashboard
-            user={user}
-            problems={problems}
-            submissions={submissions}
-            onBack={() => navigate("/problems")}
-            onAdminOpen={() => navigate("/admin")}
-            onLogout={handleLogout}
-            onOpenSubmission={openSubmissionInIde}
-          />
-        }
-      />
-      <Route
-        path="/submission"
-        element={
-          <SubmissionsPage
-            user={user}
-            submissions={submissions}
-            onBack={() => navigate("/problems")}
-            onDashboardOpen={() => navigate("/dashboard")}
-            onAdminOpen={() => navigate("/admin")}
-            onLogout={handleLogout}
-            onOpenSubmission={openSubmissionInIde}
-          />
-        }
-      />
-      <Route
-        path="/admin"
-        element={
-          user?.role === "admin" ? (
-            <AdminDashboard
-              problems={problems}
+      <Routes>
+        <Route path="/login" element={<Navigate to="/problems" replace />} />
+        <Route
+          path="/problems"
+          element={
+            <ProblemsPage
               user={user}
-              onBack={() => navigate("/problems")}
+              problems={problems}
+              submissions={submissions}
+              onSelectProblem={selectProblemAndOpenIde}
+              onContestsOpen={() => navigate("/contests")}
+              onPlaygroundOpen={() => switchMode("playground")}
+              onSubmissionsOpen={() => navigate("/submission")}
+              onDashboardOpen={() => navigate("/dashboard")}
+              onAdminOpen={() => navigate("/admin")}
               onLogout={handleLogout}
-              onProblemsChange={(next) => {
-                setProblems(next);
-                if (next.length) {
-                  const current = next.find((p) => p.id === problem?.id);
-                  if (current) {
-                    setProblem(current);
-                  } else {
-                    switchProblem(next[0]);
-                  }
-                } else {
-                  setProblem(null);
-                  setCode("");
-                }
-              }}
             />
-          ) : (
-            <Navigate to="/problems" replace />
-          )
-        }
-      />
-      <Route path="*" element={<Navigate to="/problems" replace />} />
-    </Routes>
+          }
+        />
+        <Route path="/problems/:problemId" element={ideView} />
+        <Route
+          path="/contests"
+          element={
+            <ContestsPage
+              user={user}
+              onProblemsOpen={() => navigate("/problems")}
+              onPlaygroundOpen={() => switchMode("playground")}
+              onSubmissionsOpen={() => navigate("/submission")}
+              onDashboardOpen={() => navigate("/dashboard")}
+              onAdminOpen={() => navigate("/admin")}
+              onOpenContest={(id) => navigate(`/contests/${encodeURIComponent(id)}`)}
+              onLogout={handleLogout}
+            />
+          }
+        />
+        <Route
+          path="/contests/:contestId"
+          element={
+            <ContestDetailRoute
+              user={user}
+              onBackToContests={() => navigate("/contests")}
+              onSolveProblem={openContestProblemInIde}
+              onLogout={handleLogout}
+            />
+          }
+        />
+        <Route path="/contests/:contestId/problems/:problemId" element={ideView} />
+        <Route path="/playground" element={ideView} />
+        <Route
+          path="/dashboard"
+          element={
+            <UserDashboard
+              user={user}
+              problems={problems}
+              submissions={submissions}
+              onBack={() => navigate("/problems")}
+              onAdminOpen={() => navigate("/admin")}
+              onLogout={handleLogout}
+              onOpenSubmission={openSubmissionInIde}
+            />
+          }
+        />
+        <Route
+          path="/submission"
+          element={
+            <SubmissionsPage
+              user={user}
+              submissions={submissions}
+              onBack={() => navigate("/problems")}
+              onDashboardOpen={() => navigate("/dashboard")}
+              onAdminOpen={() => navigate("/admin")}
+              onLogout={handleLogout}
+              onOpenSubmission={openSubmissionInIde}
+            />
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            user?.role === "admin" ? (
+              <AdminDashboard
+                problems={problems}
+                user={user}
+                onBack={() => navigate("/problems")}
+                onLogout={handleLogout}
+                onProblemsChange={(next) => {
+                  setProblems(next);
+                  if (next.length) {
+                    const current = next.find((p) => p.id === problem?.id);
+                    if (current) {
+                      setProblem(current);
+                    } else {
+                      switchProblem(next[0]);
+                    }
+                  } else {
+                    setProblem(null);
+                    setCode("");
+                  }
+                }}
+              />
+            ) : (
+              <Navigate to="/problems" replace />
+            )
+          }
+        />
+        <Route path="*" element={<Navigate to="/problems" replace />} />
+      </Routes>
+
+      {settingsOpen && (
+        <SettingsModal
+          onClose={() => setSettingsOpen(false)}
+          onHealthCheck={() => checkHealth().then(setServerStatus)}
+        />
+      )}
+    </div>
   );
 }

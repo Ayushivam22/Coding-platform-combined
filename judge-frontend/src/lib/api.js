@@ -48,6 +48,17 @@ function authHeaders() {
     : { "Content-Type": "application/json" };
 }
 
+async function parseJsonSafe(res) {
+  const text = await res.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error(
+      `Server returned HTTP ${res.status} (non-JSON response). Make sure judge-backend is running and restarted.`
+    );
+  }
+}
+
 export async function loginUser(username, password) {
   const res = await fetch(`${API_URL}/api/auth/login`, {
     method: "POST",
@@ -170,6 +181,95 @@ export async function updateUserProfile(payload) {
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || "Failed to update profile");
+  return data;
+}
+
+// ── Contests API ──
+export async function fetchContests() {
+  const res = await fetch(`${API_URL}/api/contests`, {
+    headers: authHeaders(),
+    credentials: "include",
+  });
+  const data = await parseJsonSafe(res);
+  if (!res.ok) throw new Error(data.error || "Failed to load contests");
+  return data;
+}
+
+export async function fetchContestDetail(id) {
+  const res = await fetch(`${API_URL}/api/contests/${encodeURIComponent(id)}`, {
+    headers: authHeaders(),
+    credentials: "include",
+  });
+  const data = await parseJsonSafe(res);
+  if (!res.ok) throw new Error(data.error || "Failed to load contest");
+  return data;
+}
+
+export async function createContest(payload) {
+  const res = await fetch(`${API_URL}/api/contests`, {
+    method: "POST",
+    headers: authHeaders(),
+    credentials: "include",
+    body: JSON.stringify(payload),
+  });
+  const data = await parseJsonSafe(res);
+  if (!res.ok) throw new Error(data.error || "Failed to create contest");
+  return data;
+}
+
+export async function updateContest(id, payload) {
+  const res = await fetch(`${API_URL}/api/contests/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    headers: authHeaders(),
+    credentials: "include",
+    body: JSON.stringify(payload),
+  });
+  const data = await parseJsonSafe(res);
+  if (!res.ok) throw new Error(data.error || "Failed to update contest");
+  return data;
+}
+
+export async function deleteContest(id) {
+  const res = await fetch(`${API_URL}/api/contests/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+    headers: authHeaders(),
+    credentials: "include",
+  });
+  const data = await parseJsonSafe(res);
+  if (!res.ok) throw new Error(data.error || "Failed to delete contest");
+  return data;
+}
+
+export async function registerContest(id) {
+  const res = await fetch(`${API_URL}/api/contests/${encodeURIComponent(id)}/register`, {
+    method: "POST",
+    headers: authHeaders(),
+    credentials: "include",
+  });
+  const data = await parseJsonSafe(res);
+  if (!res.ok) throw new Error(data.error || "Failed to register");
+  return data;
+}
+
+export async function submitContestSolution(id, payload) {
+  const res = await fetch(`${API_URL}/api/contests/${encodeURIComponent(id)}/submit`, {
+    method: "POST",
+    headers: authHeaders(),
+    credentials: "include",
+    body: JSON.stringify(payload),
+  });
+  const data = await parseJsonSafe(res);
+  if (!res.ok) throw new Error(data.error || "Failed to submit contest solution");
+  return data;
+}
+
+export async function fetchContestLeaderboard(id) {
+  const res = await fetch(`${API_URL}/api/contests/${encodeURIComponent(id)}/leaderboard`, {
+    headers: authHeaders(),
+    credentials: "include",
+  });
+  const data = await parseJsonSafe(res);
+  if (!res.ok) throw new Error(data.error || "Failed to load leaderboard");
   return data;
 }
 

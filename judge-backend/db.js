@@ -49,6 +49,50 @@ export async function initDb() {
       code TEXT NOT NULL,
       created_at TIMESTAMPTZ DEFAULT NOW()
     );
+
+    CREATE TABLE IF NOT EXISTS contests (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      description TEXT DEFAULT '',
+      start_time TIMESTAMPTZ NOT NULL,
+      end_time TIMESTAMPTZ NOT NULL,
+      wrong_penalty_minutes INTEGER NOT NULL DEFAULT 5,
+      wrong_point_deduction NUMERIC(6,2) NOT NULL DEFAULT 0.5,
+      created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    );
+
+    CREATE TABLE IF NOT EXISTS contest_problems (
+      contest_id TEXT NOT NULL REFERENCES contests(id) ON DELETE CASCADE,
+      problem_id TEXT NOT NULL REFERENCES problems(id) ON DELETE CASCADE,
+      order_index INTEGER NOT NULL,
+      points INTEGER NOT NULL DEFAULT 4,
+      PRIMARY KEY (contest_id, problem_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS contest_participants (
+      contest_id TEXT NOT NULL REFERENCES contests(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      joined_at TIMESTAMPTZ DEFAULT NOW(),
+      PRIMARY KEY (contest_id, user_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS contest_submissions (
+      id BIGSERIAL PRIMARY KEY,
+      contest_id TEXT NOT NULL REFERENCES contests(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      problem_id TEXT NOT NULL REFERENCES problems(id) ON DELETE CASCADE,
+      language TEXT NOT NULL,
+      verdict TEXT NOT NULL,
+      execution_time INTEGER DEFAULT 0,
+      tests_passed INTEGER DEFAULT 0,
+      total_tests INTEGER DEFAULT 0,
+      code TEXT NOT NULL,
+      submitted_at TIMESTAMPTZ DEFAULT NOW()
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_contest_subs_lookup
+      ON contest_submissions (contest_id, user_id, problem_id, submitted_at);
   `);
 
   // Seed default simple user & admin user

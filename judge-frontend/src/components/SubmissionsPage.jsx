@@ -49,50 +49,18 @@ export default function SubmissionsPage({
   });
 
   return (
-    <div className="flex flex-col w-screen h-screen bg-[#0f1115] text-zinc-200 overflow-hidden">
-      <header className="h-11 px-4 flex items-center justify-between border-b border-white/10 bg-[#16181d] flex-shrink-0">
-        <div className="flex items-center gap-3">
+    <div className="flex-1 overflow-y-auto bg-[#0f1115] text-zinc-200">
+      <main className="p-6 max-w-6xl w-full mx-auto space-y-4">
+        <div className="flex items-center justify-between">
+          <h1 className="text-base font-semibold text-zinc-100">My Submissions</h1>
           <button
             type="button"
             onClick={onBack}
             className="text-xs px-2.5 py-1 rounded-md border border-white/10 text-zinc-300 hover:bg-zinc-800 transition-colors"
           >
-            ← Problems
-          </button>
-          <div className="h-4 w-px bg-white/10" />
-          <span className="text-[13px] font-semibold text-zinc-100">
-            My Submissions
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onDashboardOpen}
-            className="text-xs px-2.5 py-1 rounded-md border border-white/10 text-zinc-200 hover:bg-zinc-800 transition-colors"
-          >
-            Dashboard
-          </button>
-          {user?.role === "admin" && (
-            <button
-              type="button"
-              onClick={onAdminOpen}
-              className="text-xs px-2.5 py-1 rounded-md border border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 transition-colors"
-            >
-              Admin
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={onLogout}
-            className="text-xs px-2.5 py-1 rounded-md border border-white/10 text-zinc-400 hover:text-rose-300 hover:bg-zinc-800 transition-colors"
-          >
-            Logout ({user?.username})
+            ← Back to IDE
           </button>
         </div>
-      </header>
-
-      <main className="flex-1 overflow-y-auto p-6 max-w-6xl w-full mx-auto space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="text-xs text-zinc-400">
             Showing <span className="text-zinc-100 font-medium">{filtered.length}</span> of{" "}

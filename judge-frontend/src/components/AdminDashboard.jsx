@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { createProblem, updateProblem, deleteProblem } from "../lib/api";
+import AdminContestManager from "./AdminContestManager";
 
 const DEFAULT_STARTER_CODE = {
   cpp: `#include <iostream>\nusing namespace std;\n\nint main() {\n    return 0;\n}\n`,
@@ -29,6 +30,7 @@ export default function AdminDashboard({
   onLogout,
   onProblemsChange,
 }) {
+  const [adminTab, setAdminTab] = useState("problems");
   const [editingId, setEditingId] = useState(null);
   const [formOpen, setFormOpen] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -135,43 +137,47 @@ export default function AdminDashboard({
   );
 
   return (
-    <div className="flex flex-col w-screen h-screen bg-[#0f1115] text-zinc-200 overflow-hidden">
-      {/* Top Bar */}
-      <header className="h-11 px-4 flex items-center justify-between border-b border-white/10 bg-[#16181d] flex-shrink-0">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onBack}
-            className="text-xs px-2.5 py-1 rounded-md border border-white/10 text-zinc-300 hover:bg-zinc-800 transition-colors"
-          >
-            ← Back to IDE
-          </button>
-          <div className="h-4 w-px bg-white/10" />
-          <span className="text-[13px] font-semibold text-zinc-100">
-            Admin Dashboard
-          </span>
-        </div>
+    <div className="flex-1 overflow-y-auto bg-[#0f1115] text-zinc-200">
+      <main className="p-6 max-w-6xl w-full mx-auto space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 bg-[#16181d] px-4 py-3">
+          <div className="flex items-center gap-3">
+            <h1 className="text-sm font-semibold text-zinc-100">Admin Dashboard</h1>
+            <div className="flex items-center p-0.5 rounded-md bg-[#0f1115] border border-white/10 text-xs">
+              <button
+                type="button"
+                onClick={() => setAdminTab("problems")}
+                className={`px-2.5 py-1 rounded-[5px] font-medium transition-colors ${
+                  adminTab === "problems" ? "bg-zinc-800 text-zinc-100" : "text-zinc-400 hover:text-zinc-200"
+                }`}
+              >
+                Questions
+              </button>
+              <button
+                type="button"
+                onClick={() => setAdminTab("contests")}
+                className={`px-2.5 py-1 rounded-[5px] font-medium transition-colors ${
+                  adminTab === "contests" ? "bg-zinc-800 text-zinc-100" : "text-zinc-400 hover:text-zinc-200"
+                }`}
+              >
+                Contests
+              </button>
+            </div>
+          </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={startNew}
-            className="text-xs font-medium px-3 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white transition-colors"
-          >
-            + New Problem
-          </button>
-          <button
-            type="button"
-            onClick={onLogout}
-            className="text-xs px-2.5 py-1 rounded-md border border-white/10 text-zinc-400 hover:text-rose-300 hover:bg-zinc-800 transition-colors"
-          >
-            Logout ({user?.username})
-          </button>
+          {adminTab === "problems" && (
+            <button
+              type="button"
+              onClick={startNew}
+              className="text-xs font-medium px-3 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white transition-colors"
+            >
+              + New Problem
+            </button>
+          )}
         </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="flex-1 overflow-y-auto p-6 max-w-6xl w-full mx-auto space-y-6">
+        {adminTab === "contests" ? (
+          <AdminContestManager problems={problems} />
+        ) : (
+          <>
         {/* Stats */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="p-3.5 rounded-lg border border-white/10 bg-[#16181d]">
@@ -453,6 +459,8 @@ export default function AdminDashboard({
             </div>
           )}
         </div>
+          </>
+        )}
       </main>
     </div>
   );

@@ -151,45 +151,8 @@ export default function UserDashboard({
     circumference - (solvedPct / 100) * circumference;
 
   return (
-    <div className="flex flex-col w-screen h-screen bg-[#0f1115] text-zinc-200 overflow-hidden">
-      {/* Top Bar */}
-      <header className="h-11 px-4 flex items-center justify-between border-b border-white/10 bg-[#16181d] flex-shrink-0">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onBack}
-            className="text-xs px-2.5 py-1 rounded-md border border-white/10 text-zinc-300 hover:bg-zinc-800 transition-colors"
-          >
-            ← Back to IDE
-          </button>
-          <div className="h-4 w-px bg-white/10" />
-          <span className="text-[13px] font-semibold text-zinc-100">
-            Profile Dashboard
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {user?.role === "admin" && (
-            <button
-              type="button"
-              onClick={onAdminOpen}
-              className="text-xs px-2.5 py-1 rounded-md border border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 transition-colors"
-            >
-              Admin Panel
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={onLogout}
-            className="text-xs px-2.5 py-1 rounded-md border border-white/10 text-zinc-400 hover:text-rose-300 hover:bg-zinc-800 transition-colors"
-          >
-            Logout ({profileUser?.username})
-          </button>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="flex-1 overflow-y-auto p-6 max-w-6xl w-full mx-auto">
+    <div className="flex-1 overflow-y-auto bg-[#0f1115] text-zinc-200">
+      <main className="p-6 max-w-6xl w-full mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* Left Column: Profile & Language Stats */}
           <div className="lg:col-span-4 space-y-5">
