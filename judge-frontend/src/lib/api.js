@@ -4,8 +4,7 @@
  * GET  /health   — server health check
  */
 
-const DEFAULT_URL = import.meta.env.VITE_JUDGE_URL || "http://localhost:3000";
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
 
 let memoryToken = "";
 
@@ -73,10 +72,12 @@ export async function loginUser(username, password) {
 }
 
 export async function logoutUser() {
+  const headers = authHeaders();
   setToken("");
   try {
     await fetch(`${API_URL}/api/auth/logout`, {
       method: "POST",
+      headers,
       credentials: "include",
     });
   } catch {
@@ -102,7 +103,7 @@ export async function fetchCurrentUser() {
 }
 
 export async function fetchProblems() {
-  const res = await fetch(`${API_URL}/api/problems`, { credentials: "include" });
+  const res = await fetch(`${API_URL}/api/problems`, { headers: authHeaders(), credentials: "include" });
   if (!res.ok) throw new Error("Failed to load problems");
   return res.json();
 }
@@ -273,102 +274,42 @@ export async function fetchContestLeaderboard(id) {
   return data;
 }
 
-function getBaseUrl() {
-  try {
-    return localStorage.getItem("judge_server_url") || DEFAULT_URL;
-  } catch {
-    return DEFAULT_URL;
-  }
-}
-
-export function setBaseUrl(url) {
-  try {
-    localStorage.setItem("judge_server_url", url.replace(/\/+$/, ""));
-  } catch {
-    // Ignore storage access errors
-  }
-}
-
-/**
- * Check server health. Returns { online, latency } or { online: false }.
- */
 export async function checkHealth() {
   const start = performance.now();
   try {
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 3500);
-    const res = await fetch(`${getBaseUrl()}/health`, { signal: ctrl.signal });
-    clearTimeout(t);
-    if (res.ok) {
-      return { online: true, latency: Math.round(performance.now() - start) };
-    }
-    return { online: false, latency: null };
-  } catch {
-    return { online: false, latency: null };
-  }
+    const res = await fetch(`${API_URL}/api/health`, { signal: AbortSignal.timeout(4000) });
+    return { online: res.ok, latency: res.ok ? Math.round(performance.now() - start) : null };
+  } catch { return { online: false, latency: null }; }
 }
 
-/**
- * Execute code on judge-server.
- * @param {{ language: string, code: string, stdin?: string, timeoutMs?: number }} payload
- * @returns {Promise<{ success: boolean, status: string, stdout: string, stderr: string, exitCode: number|null, executionTime: number }>}
- */
 export async function executeCode(payload) {
-  try {
-    const res = await fetch(`${getBaseUrl()}/execute`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        language: payload.language,
-        code: payload.code,
-        stdin: payload.stdin || "",
-        timeoutMs: payload.timeoutMs || 5000,
-      }),
-    });
-    return await res.json();
-  } catch (err) {
-    return {
-      success: false,
-      status: "NETWORK_ERROR",
-      stdout: "",
-      stderr: err?.message || "Failed to reach execution server.",
-      exitCode: null,
-      executionTime: 0,
-    };
-  }
+  const res = await fetch(`${API_URL}/api/execute`, {
+    method: 'POST', headers: authHeaders(), credentials: 'include',
+    body: JSON.stringify({ language: payload.language, code: payload.code, stdin: payload.stdin || '' }),
+  });
+  const data = await parseJsonSafe(res);
+  if (!res.ok) throw new Error(data.error || 'Execution failed');
+  return data;
 }
 
-// ---------------------------------------------------------------------------
-// Client-side simulator fallback (works when Docker / judge-server is down)
-// ---------------------------------------------------------------------------
-function simulateExecution({ language, code, stdin }) {
-  return new Promise((resolve) => {
-    const delay = Math.floor(Math.random() * 150) + 60;
-    setTimeout(() => {
-      const trimmed = (code || "").trim();
+export async function fetchSubmission(id) {
+  const res = await fetch(`${API_URL}/api/submissions/${encodeURIComponent(id)}`, { headers: authHeaders(), credentials: 'include' });
+  const data = await parseJsonSafe(res);
+  if (!res.ok) throw new Error(data.error || 'Unable to load submission');
+  return data;
+}
 
-      // Basic compile error heuristics
-      if ((language === "cpp" || language === "c") && !trimmed.includes("main")) {
-        return resolve({
-          success: false, status: "COMPILE_ERROR", stdout: "",
-          stderr: "undefined reference to `main'", exitCode: 1,
-          executionTime: delay,
-        });
-      }
+export async function fetchSolved() {
+  const res = await fetch(`${API_URL}/api/solved`, { headers: authHeaders(), credentials: 'include' });
+  if (!res.ok) throw new Error('Unable to load solved status');
+  return res.json();
+}
 
-      // Extract print / cout output
-      let stdout = "";
-      const coutM = [...trimmed.matchAll(/cout\s*<<\s*["']([^"']*)["']/g)];
-      const printM = [...trimmed.matchAll(/print\(["']([^"']*)["']\)/g)];
-      if (coutM.length) stdout = coutM.map((m) => m[1]).join("\n") + "\n";
-      else if (printM.length) stdout = printM.map((m) => m[1]).join("\n") + "\n";
-      else if (stdin) stdout = stdin.trim() + "\n";
-      else stdout = "Program executed successfully.\n";
-
-      resolve({
-        success: true, status: "COMPLETED", stdout, stderr: "",
-        exitCode: 0, executionTime: delay + 30,
-      });
-    }, delay);
+export async function draftRequest(problemId, language, code) {
+  const res = await fetch(`${API_URL}/api/drafts/${encodeURIComponent(problemId)}/${language}`, {
+    method: code === undefined ? 'GET' : 'PUT', headers: authHeaders(), credentials: 'include',
+    body: code === undefined ? undefined : JSON.stringify({ code }),
   });
+  if (!res.ok) throw new Error('Draft sync failed');
+  return res.json();
 }

@@ -22,6 +22,10 @@ import {
   saveSubmission,
   submitContestSolution,
   logoutUser,
+  fetchSubmission,
+  fetchSolved,
+  draftRequest,
+  fetchContestDetail,
 } from "./lib/api";
 
 function ContestDetailRoute({ user, onBackToContests, onSolveProblem, onLogout }) {
@@ -35,11 +39,6 @@ function ContestDetailRoute({ user, onBackToContests, onSolveProblem, onLogout }
       onLogout={onLogout}
     />
   );
-}
-
-function normalizeOutput(s) {
-  if (!s) return "";
-  return s.replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim().split(/\s+/).join(" ");
 }
 
 export default function App() {
@@ -64,6 +63,52 @@ export default function App() {
   const [runOutput, setRunOutput] = useState(null);
   const [testResults, setTestResults] = useState(null);
   const [submissions, setSubmissions] = useState([]);
+  const [solvedProblemIds, setSolvedProblemIds] = useState([]);
+  const [draftStatus, setDraftStatus] = useState('');
+  const draftTimers = useRef(new Map());
+  const draftWrites = useRef(new Map());
+  const draftGeneration = useRef(0);
+  const submissionGeneration = useRef(0);
+  const draftProblem = mode === 'playground' ? '__playground__' : problem?.id;
+  const draftKey = user && draftProblem ? `codeforge:${user.id}:${draftProblem}:${language}` : null;
+
+  useEffect(() => {
+    if (!draftKey) return;
+    let cancelled = false;
+    const generation = ++draftGeneration.current;
+    const fallback = mode === 'playground' ? PLAYGROUND_TEMPLATES[language] || '' : problem?.starterCode?.[language] || '';
+    let local = null;
+    try { local = localStorage.getItem(draftKey); } catch { /* Storage may be disabled. */ }
+    setCode(local ?? fallback);
+    setDraftStatus(local === null ? '' : 'Draft saved on this device');
+    if (local === null) draftRequest(draftProblem, language).then(draft => {
+      if (!cancelled && generation === draftGeneration.current && draft.code !== null) setCode(draft.code);
+    }).catch(() => { if (!cancelled) setDraftStatus('Draft sync unavailable'); });
+    return () => { cancelled = true; };
+  }, [draftKey]);
+
+  const editCode = (value) => {
+    const next = value ?? '';
+    setCode(next);
+    draftGeneration.current++;
+    if (!draftKey) return;
+    try { localStorage.setItem(draftKey, next); setDraftStatus('Draft saved on this device'); }
+    catch { setDraftStatus('Device storage unavailable'); }
+    clearTimeout(draftTimers.current.get(draftKey));
+    const key = draftKey;
+    const timer = setTimeout(() => {
+      const previous = draftWrites.current.get(key) || Promise.resolve();
+      const write = previous.catch(() => {}).then(() => draftRequest(draftProblem, language, next));
+      draftWrites.current.set(key, write);
+      write.catch(() => setDraftStatus('Draft saved locally; sync unavailable'));
+    }, 500);
+    draftTimers.current.set(key, timer);
+  };
+
+  useEffect(() => () => {
+    for (const timer of draftTimers.current.values()) clearTimeout(timer);
+    submissionGeneration.current++;
+  }, []);
 
   // Refs
   const codeRef = useRef(code);
@@ -84,7 +129,6 @@ export default function App() {
         setProblems(items);
         if (items.length) {
           setProblem(items[0]);
-          setCode(items[0].starterCode?.[language] || "");
         } else {
           setProblem(null);
           setCode("");
@@ -94,12 +138,16 @@ export default function App() {
         setProblems([]);
         setProblem(null);
       });
+    fetchSolved().then(setSolvedProblemIds).catch(() => setSolvedProblemIds([]));
     fetchSubmissions()
       .then((subs) => setSubmissions(Array.isArray(subs) ? subs : []))
       .catch(() => setSubmissions([]));
   }, [user]);
 
   const handleLogout = useCallback(() => {
+    submissionGeneration.current++;
+    for (const timer of draftTimers.current.values()) clearTimeout(timer);
+    setSolvedProblemIds([]);
     logoutUser();
     setUser(null);
     setProblems([]);
@@ -119,7 +167,6 @@ export default function App() {
   // ── Switch problem ──
   const switchProblem = useCallback((p) => {
     setProblem(p);
-    setCode(p?.starterCode?.[language] || "");
     setActiveTestcaseIdx(0);
     setRunOutput(null);
     setTestResults(null);
@@ -128,21 +175,28 @@ export default function App() {
   // ── Switch language ──
   const switchLanguage = useCallback((lang) => {
     setLanguage(lang);
-    if (mode === "problem") {
-      setCode(problem?.starterCode?.[lang] || "");
-    } else {
-      setCode(PLAYGROUND_TEMPLATES[lang] || "");
-    }
+
   }, [mode, problem]);
 
   const contestIdeMatch = location.pathname.match(/^\/contests\/([^/]+)\/problems\/([^/]+)$/);
   const activeContestId = contestIdeMatch ? decodeURIComponent(contestIdeMatch[1]) : null;
+  useEffect(() => {
+    if (!activeContestId || !user) return;
+    let cancelled = false;
+    fetchContestDetail(activeContestId).then(data => {
+      if (cancelled) return;
+      const selected = data.problems.find(p => p.id === decodeURIComponent(contestIdeMatch[2]));
+      if (selected) { setProblem(selected); setMode('problem'); }
+      else navigate(`/contests/${encodeURIComponent(activeContestId)}`, { replace: true });
+    }).catch(() => { if (!cancelled) navigate('/contests', { replace: true }); });
+    return () => { cancelled = true; };
+  }, [activeContestId, location.pathname, user]);
+
 
   // ── Sync mode and selected problem with URL route ──
   useEffect(() => {
     if (location.pathname === "/playground" && mode !== "playground") {
       setMode("playground");
-      setCode(PLAYGROUND_TEMPLATES[language] || "");
       setActiveConsoleTab("stdin");
       setRunOutput(null);
       setTestResults(null);
@@ -153,7 +207,6 @@ export default function App() {
         if (mode !== "problem") setMode("problem");
         if (problem?.id !== matched.id) {
           setProblem(matched);
-          setCode(matched.starterCode?.[language] || "");
           setActiveTestcaseIdx(0);
           setActiveConsoleTab("testcases");
           setRunOutput(null);
@@ -167,7 +220,6 @@ export default function App() {
         if (mode !== "problem") setMode("problem");
         if (problem?.id !== matched.id) {
           setProblem(matched);
-          setCode(matched.starterCode?.[language] || "");
           setActiveTestcaseIdx(0);
           setActiveConsoleTab("testcases");
           setRunOutput(null);
@@ -181,11 +233,9 @@ export default function App() {
   const switchMode = useCallback((newMode) => {
     setMode(newMode);
     if (newMode === "playground") {
-      setCode(PLAYGROUND_TEMPLATES[language] || "");
       setActiveConsoleTab("stdin");
       navigate("/playground");
     } else {
-      setCode(problem?.starterCode?.[language] || "");
       setActiveConsoleTab("testcases");
       navigate(problem ? `/problems/${encodeURIComponent(problem.id)}` : "/problems");
     }
@@ -219,87 +269,28 @@ export default function App() {
     setIsSubmitting(true);
     setActiveConsoleTab("results");
 
-    const results = [];
-    let overallVerdict = "ACCEPTED";
-    let totalTime = 0;
-
+    const generation = ++submissionGeneration.current;
+    setTestResults({ verdict: 'QUEUED', testsPassed: 0, totalTests: 0, totalExecutionTime: 0, results: [] });
     try {
-      for (let i = 0; i < problem.testcases.length; i++) {
-        const tc = problem.testcases[i];
-        const res = await executeCode({ language, code: codeRef.current, stdin: tc.input });
-        totalTime += res.executionTime || 0;
-
-        if (res.status === "COMPILE_ERROR" || res.status === "RUNTIME_ERROR" || res.status === "TIME_LIMIT_EXCEEDED") {
-          overallVerdict = res.status;
-          results.push({ caseNumber: i + 1, input: tc.input, expectedOutput: tc.expectedOutput, actualOutput: res.stdout || "", passed: false, verdict: res.status, stderr: res.stderr, executionTime: res.executionTime });
-          break;
-        }
-
-        const passed = normalizeOutput(res.stdout) === normalizeOutput(tc.expectedOutput);
-        if (!passed && overallVerdict === "ACCEPTED") overallVerdict = "WRONG_ANSWER";
-        results.push({ caseNumber: i + 1, input: tc.input, expectedOutput: tc.expectedOutput, actualOutput: res.stdout || "", passed, verdict: passed ? "ACCEPTED" : "WRONG_ANSWER", executionTime: res.executionTime });
+      const payload = { problemId: problem.id, language, code: codeRef.current, requestId: crypto.randomUUID() };
+      let saved = activeContestId ? await submitContestSolution(activeContestId, payload) : await saveSubmission(payload);
+      setSubmissions(previous => [saved, ...previous.filter(s => s.id !== saved.id)].slice(0, 50));
+      const deadline = Date.now() + 16 * 60 * 1000;
+      while (['PENDING', 'QUEUED', 'COMPILING', 'RUNNING'].includes(saved.verdict)) {
+        if (generation !== submissionGeneration.current) return;
+        setTestResults({ verdict: saved.verdict, testsPassed: 0, totalTests: saved.totalTests, totalExecutionTime: 0, results: [] });
+        if (Date.now() > deadline) throw new Error('Submission is still queued. Check submission history for its result.');
+        await new Promise(resolve => setTimeout(resolve, 1200));
+        saved = await fetchSubmission(saved.id);
       }
-
-      const evaluation = {
-        verdict: overallVerdict,
-        totalExecutionTime: totalTime,
-        testsPassed: results.filter((r) => r.passed).length,
-        totalTests: problem.testcases.length,
-        results,
-      };
-      setTestResults(evaluation);
-
-      // Save to submission history in PostgreSQL
-      const sub = {
-        id: Date.now(),
-        timestamp: new Date().toISOString(),
-        problemId: problem.id,
-        problemTitle: problem.title,
-        language,
-        verdict: overallVerdict,
-        executionTime: Math.round(totalTime),
-        testsPassed: evaluation.testsPassed,
-        totalTests: evaluation.totalTests,
-        code: codeRef.current,
-      };
-      try {
-        const saved = await saveSubmission(sub);
-        sub.id = saved.id;
-        sub.timestamp = saved.timestamp;
-      } catch (saveErr) {
-        console.error("Failed to persist submission:", saveErr);
-      }
-      if (activeContestId) {
-        try {
-          await submitContestSolution(activeContestId, {
-            problemId: problem.id,
-            language,
-            verdict: overallVerdict,
-            executionTime: Math.round(totalTime),
-            testsPassed: evaluation.testsPassed,
-            totalTests: evaluation.totalTests,
-            code: codeRef.current,
-          });
-        } catch (contestErr) {
-          setTestResults((prev) =>
-            prev
-              ? {
-                  ...prev,
-                  results: [
-                    ...prev.results,
-                    {
-                      caseNumber: "Contest",
-                      passed: false,
-                      verdict: "CONTEST_NOTICE",
-                      stderr: contestErr.message,
-                    },
-                  ],
-                }
-              : prev
-          );
-        }
-      }
-      setSubmissions((prev) => [sub, ...prev].slice(0, 50));
+      if (generation !== submissionGeneration.current) return;
+      setTestResults({ verdict: saved.verdict, testsPassed: saved.testsPassed, totalTests: saved.totalTests,
+        totalExecutionTime: saved.executionTime, results: saved.diagnostic ? [{ caseNumber: 'Compiler', verdict: saved.verdict, stderr: saved.diagnostic }] : [] });
+      setSubmissions(previous => [saved, ...previous.filter(s => s.id !== saved.id)].slice(0, 50));
+      fetchSolved().then(setSolvedProblemIds).catch(() => {});
+    } catch (error) {
+      if (generation === submissionGeneration.current) setTestResults({ verdict: 'SUBMISSION_NOTICE', testsPassed: 0, totalTests: 0, totalExecutionTime: 0,
+        results: [{ caseNumber: 'Status', verdict: 'NOTICE', stderr: error.message }] });
     } finally {
       setIsSubmitting(false);
     }
@@ -322,9 +313,9 @@ export default function App() {
   }, [handleRun, handleSubmit]);
 
   // ── Restore code from a past submission ──
-  const restoreCode = useCallback((subCode) => {
-    setCode(subCode);
-  }, []);
+  const restoreCode = (subCode) => {
+    editCode(subCode);
+  };
 
   // ── Splitter state ──
   const [leftWidth, setLeftWidth] = useState(42); // percentage
@@ -375,7 +366,7 @@ export default function App() {
             <LoginPage
               onLogin={(u) => {
                 setUser(u);
-                navigate("/problems");
+                navigate(u.role === 'admin' ? '/admin' : '/dashboard');
               }}
             />
           }
@@ -392,6 +383,7 @@ export default function App() {
     }
     setMode("problem");
     if (sub.language) setLanguage(sub.language);
+    try { localStorage.setItem(`codeforge:${user.id}:${sub.problemId}:${sub.language}`, sub.code || ''); } catch { /* Optional storage. */ }
     setCode(sub.code || "");
     navigate(
       targetProblem
@@ -445,14 +437,14 @@ export default function App() {
       <div className="flex-1 flex flex-col min-w-[380px] h-full" ref={rightPaneRef}>
         {/* Editor */}
         <div style={{ height: `${editorHeight}%` }} className="flex-shrink-0 flex flex-col overflow-hidden">
+          <div className="px-3 py-1 text-xs text-zinc-400" role="status">{draftStatus}</div>
           <CodeEditorPane
             language={language}
             code={code}
-            onCodeChange={setCode}
+            onCodeChange={editCode}
             onLanguageChange={switchLanguage}
             onResetCode={() => {
-              if (mode === "problem") setCode(problem?.starterCode?.[language] || "");
-              else setCode(PLAYGROUND_TEMPLATES[language] || "");
+              editCode(mode === "problem" ? problem?.starterCode?.[language] || "" : PLAYGROUND_TEMPLATES[language] || "");
             }}
           />
         </div>
@@ -503,7 +495,7 @@ export default function App() {
       />
 
       <Routes>
-        <Route path="/login" element={<Navigate to="/problems" replace />} />
+        <Route path="/login" element={<Navigate to={user.role === 'admin' ? '/admin' : '/dashboard'} replace />} />
         <Route
           path="/problems"
           element={
@@ -511,6 +503,7 @@ export default function App() {
               user={user}
               problems={problems}
               submissions={submissions}
+              solvedProblemIds={solvedProblemIds}
               onSelectProblem={selectProblemAndOpenIde}
               onContestsOpen={() => navigate("/contests")}
               onPlaygroundOpen={() => switchMode("playground")}

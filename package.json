@@ -1,0 +1,10 @@
+{
+  "name": "codeforge",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup:local": "node scripts/setup-local.mjs",
+    "dev": "node scripts/dev.mjs",
+    "test": "node scripts/check-source.mjs && node --test judge-backend/tests/*.test.js judge-server/tests/*.test.mjs"
+  }
+}

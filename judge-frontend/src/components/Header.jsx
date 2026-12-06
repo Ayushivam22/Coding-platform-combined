@@ -70,7 +70,7 @@ export default function Header({
         >
           <div className="w-2 h-2 rounded-sm bg-emerald-400" />
           <span className="font-semibold text-[13px] tracking-tight text-zinc-100">
-            ProjectX Judge
+            CodeForge
           </span>
         </button>
 

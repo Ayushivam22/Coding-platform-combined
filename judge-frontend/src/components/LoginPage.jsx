@@ -27,7 +27,7 @@ export default function LoginPage({ onLogin }) {
         <div className="flex items-center gap-2">
           <div className="w-2.5 h-2.5 rounded-sm bg-emerald-400" />
           <h1 className="text-base font-semibold text-zinc-100 tracking-tight">
-            ProjectX Judge
+            CodeForge
           </h1>
         </div>
 
@@ -72,14 +72,7 @@ export default function LoginPage({ onLogin }) {
         </form>
 
         <div className="pt-3 border-t border-white/10 text-[11px] text-zinc-500 space-y-1">
-          <div>
-            User: <span className="text-zinc-300 font-mono">user</span> /{" "}
-            <span className="text-zinc-300 font-mono">user123</span>
-          </div>
-          <div>
-            Admin: <span className="text-zinc-300 font-mono">admin</span> /{" "}
-            <span className="text-zinc-300 font-mono">admin123</span>
-          </div>
+          Use the account provisioned by your college administrator.
         </div>
       </div>
     </div>

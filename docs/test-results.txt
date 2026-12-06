@@ -1,0 +1,52 @@
+∩╣ú administrator publication, private tests, forged verdict and verified solved history (3.5107ms) # SKIP
+Γ£ö original demonstration suite includes public, hidden and maximum-length cases (4.2704ms)
+Γ£ö reference outputs agree with independently calculated edge values (2.4763ms)
+Γ£ö submission accepts supported code and ignores forged result fields (8.0334ms)
+Γ£ö invalid submission is rejected null (0.6726ms)
+Γ£ö invalid submission is rejected {} (0.4925ms)
+Γ£ö invalid submission is rejected {"problemId":"sum","language":"java","code":"int main() {}"} (0.4419ms)
+Γ£ö invalid submission is rejected {"problemId":"sum","language":"__proto__","code":"int main() {}"} (0.3425ms)
+Γ£ö invalid submission is rejected {"problemId":"sum","language":"cpp","code":""} (0.2199ms)
+Γ£ö invalid submission is rejected {"problemId":"sum","language":"cpp","code":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (0.3484ms)
+Γ£ö invalid submission is rejected {"problemId":"sum","language":"cpp","code":"int main() {}","requestId":{}} (0.2738ms)
+Γ£ö zero and malformed suites rejected; empty expected output supported (0.7525ms)
+Γ£ö only explicitly public samples are serialized (2.4555ms)
+Γ£ö submission response excludes snapshots and queue leases (0.7517ms)
+Γ£ö judge response cannot accept zero tests or incomplete pass counts (0.7559ms)
+Γ£ö contest starts inclusively and ends exclusively (0.5885ms)
+Γ£ö intake uses authenticated identity and trusted snapshot, never submitted verdict or limits (3.0855ms)
+Γ£ö intake rejects zero suite and rolls back (2.8677ms)
+Γ£ö intake rejects pending cap and rolls back (0.686ms)
+Γ£ö intake rejects embargo and rolls back (0.5082ms)
+Γ£ö intake rejects deadline and rolls back (0.7892ms)
+Γ£ö intake rejects registration and rolls back (0.5195ms)
+Γ£ö idempotent retry returns original submission without requeueing (0.6923ms)
+Γ£ö conflicting idempotency key is rejected (0.8163ms)
+∩╣ú C (2.9216ms) # SKIP
+∩╣ú C++ (0.5947ms) # SKIP
+∩╣ú Python (0.5923ms) # SKIP
+∩╣ú wrong output (0.4196ms) # SKIP
+∩╣ú compilation error (0.2096ms) # SKIP
+∩╣ú runtime error (0.2312ms) # SKIP
+∩╣ú timeout (1.9284ms) # SKIP
+∩╣ú output limit (0.3565ms) # SKIP
+Γ£ö trusted request permits a valid nonempty suite (1.5476ms)
+Γ£ö trusted request rejects empty suite (0.2365ms)
+Γ£ö trusted request rejects unbounded time (0.1038ms)
+Γ£ö trusted request rejects unbounded memory (0.1129ms)
+Γ£ö trusted request rejects unsupported language (1.2265ms)
+Γ£ö trusted request rejects bad stdin (0.2158ms)
+Γ£ö comparison ignores whitespace and preserves tokens (0.5463ms)
+Γ£ö infrastructure exit cannot become Accepted or Wrong Answer (0.2698ms)
+Γ£ö process runner supplies stdin and measures elapsed wall time (193.2977ms)
+Γ£ö runaway process is terminated by deadline (185.0288ms)
+Γ£ö combined stdout/stderr are bounded in bytes (118.1273ms)
+Γ£ö missing executable is an infrastructure exception (15.7645ms)
+Γä╣ tests 44
+Γä╣ suites 0
+Γä╣ pass 35
+Γä╣ fail 0
+Γä╣ cancelled 0
+Γä╣ skipped 9
+Γä╣ todo 0
+Γä╣ duration_ms 929.7449

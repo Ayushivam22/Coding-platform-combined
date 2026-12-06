@@ -8,7 +8,9 @@
     "dev": "tsc && node dist/index.js",
     "watch": "tsc -w",
     "start": "node dist/index.js",
-    "test": "node dist/tests/execute.test.js"
+    "test": "node dist/tests/execute.test.js",
+    "test:unit": "node --test tests/*.test.mjs",
+    "test:integration": "node --test tests/docker.integration.mjs"
   },
   "repository": {
     "type": "git",

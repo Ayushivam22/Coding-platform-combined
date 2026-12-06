@@ -29,7 +29,7 @@ const ALIASES: Record<string, string> = {
 export function getLanguageConfig(language: string): LanguageConfig | undefined {
   const normalized = language.trim().toLowerCase();
   const canonical = ALIASES[normalized] ?? normalized;
-  return SUPPORTED_LANGUAGES[canonical];
+  return Object.hasOwn(SUPPORTED_LANGUAGES, canonical) ? SUPPORTED_LANGUAGES[canonical] : undefined;
 }
 
 export function getSupportedLanguageList(): string[] {

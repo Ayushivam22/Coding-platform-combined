@@ -54,6 +54,7 @@ export default function UserDashboard({
 }) {
   const [profileData, setProfileData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [editingProfile, setEditingProfile] = useState(false);
   const [displayName, setDisplayName] = useState("");
   const [bio, setBio] = useState("");
@@ -71,11 +72,15 @@ export default function UserDashboard({
           setBio(data?.user?.bio || "");
         }
       })
-      .catch(() => {})
+      .catch(() => { if (active) setLoadError(true); })
       .finally(() => {
         if (active) setLoading(false);
       });
-    return () => {
+    if (!loading && loadError) return <div className="p-8 text-zinc-200" role="alert">
+    Profile statistics could not be loaded. <button onClick={onBack}>Return to problems</button>
+  </div>;
+
+  return () => {
       active = false;
     };
   }, []);
@@ -102,11 +107,11 @@ export default function UserDashboard({
   // Compute fallback stats from local submissions if /api/profile hasn't loaded
   const fallbackSolvedIds = [
     ...new Set(
-      submissions.filter((s) => s.verdict === "ACCEPTED").map((s) => s.problemId)
+      submissions.filter((s) => s.verified && s.verdict === "ACCEPTED").map((s) => s.problemId)
     ),
   ];
   const fallbackAccepted = submissions.filter(
-    (s) => s.verdict === "ACCEPTED"
+    (s) => s.verified && s.verdict === "ACCEPTED"
   ).length;
   const fallbackLangCounts = Object.entries(
     submissions.reduce((acc, s) => {

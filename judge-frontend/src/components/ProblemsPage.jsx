@@ -34,6 +34,7 @@ export default function ProblemsPage({
   user,
   problems = [],
   submissions = [],
+  solvedProblemIds = [],
   onSelectProblem,
   onContestsOpen,
   onPlaygroundOpen,
@@ -53,15 +54,7 @@ export default function ProblemsPage({
     setPage(1);
   }, [search, difficultyFilter, categoryFilter, statusFilter, sortBy]);
 
-  const solvedIds = useMemo(
-    () =>
-      new Set(
-        submissions
-          .filter((s) => s.verdict === "ACCEPTED")
-          .map((s) => s.problemId)
-      ),
-    [submissions]
-  );
+  const solvedIds = useMemo(() => new Set(solvedProblemIds), [solvedProblemIds]);
 
   const enrichedProblems = useMemo(
     () =>

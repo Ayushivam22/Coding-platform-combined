@@ -1,68 +1,42 @@
-import { spawn, type SpawnOptionsWithoutStdio } from "node:child_process";
-
+import { spawn, type SpawnOptionsWithoutStdio } from 'node:child_process';
 export interface ProcessResult {
   exitCode: number;
   stdout: string;
   stderr: string;
   durationMs: number;
   timedOut?: boolean | undefined;
+  outputLimited?: boolean | undefined;
 }
-
 export interface ProcessOptions extends SpawnOptionsWithoutStdio {
   timeoutMs?: number | undefined;
+  input?: string | undefined;
+  maxOutputBytes?: number | undefined;
 }
-
-export async function runProcess(
-  command: string,
-  args: string[],
-  options: ProcessOptions = {}
-): Promise<ProcessResult> {
+export function runProcess(command: string, args: string[], options: ProcessOptions = {}): Promise<ProcessResult> {
   return new Promise((resolve, reject) => {
-    const start = performance.now();
+    const { timeoutMs = 30000, input = '', maxOutputBytes = 65536, ...spawnOptions } = options;
+    const started = performance.now();
+    const child = spawn(command, args, { ...spawnOptions, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
+    const stdout: Buffer[] = [];
+    const stderr: Buffer[] = [];
+    let bytes = 0;
     let timedOut = false;
-    let timer: NodeJS.Timeout | undefined;
-
-    const child = spawn(command, args, {
-      ...options,
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-
-    if (options.timeoutMs && options.timeoutMs > 0) {
-      timer = setTimeout(() => {
-        timedOut = true;
-        try {
-          child.kill("SIGKILL");
-        } catch {
-          // Process may have already exited
-        }
-      }, options.timeoutMs);
+    let outputLimited = false;
+    const timer = setTimeout(() => { timedOut = true; child.kill('SIGKILL'); }, timeoutMs);
+    function collect(chunks: Buffer[], chunk: Buffer) {
+      const remaining = Math.max(0, maxOutputBytes - bytes);
+      if (remaining) chunks.push(chunk.subarray(0, remaining));
+      bytes += chunk.length;
+      if (bytes > maxOutputBytes) { outputLimited = true; child.kill('SIGKILL'); }
     }
-
-    let stdout = "";
-    let stderr = "";
-
-    child.stdout.on("data", (chunk: Buffer) => {
-      stdout += chunk.toString();
-    });
-
-    child.stderr.on("data", (chunk: Buffer) => {
-      stderr += chunk.toString();
-    });
-
-    child.on("error", (err) => {
-      if (timer) clearTimeout(timer);
-      reject(err);
-    });
-
-    child.on("close", (code) => {
-      if (timer) clearTimeout(timer);
-      resolve({
-        exitCode: timedOut ? -1 : (code ?? -1),
-        stdout,
-        stderr,
-        durationMs: performance.now() - start,
-        timedOut,
-      });
+    child.stdout.on('data', (chunk: Buffer) => collect(stdout, chunk));
+    child.stderr.on('data', (chunk: Buffer) => collect(stderr, chunk));
+    child.stdin.on('error', () => {});
+    child.stdin.end(input);
+    child.on('error', error => { clearTimeout(timer); reject(error); });
+    child.on('close', code => {
+      clearTimeout(timer);
+      resolve({ exitCode: code ?? -1, stdout: Buffer.concat(stdout).toString(), stderr: Buffer.concat(stderr).toString(), durationMs: performance.now() - started, timedOut, outputLimited });
     });
   });
 }

@@ -1,1 +1,11 @@
 /frontend-for-judge
+
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+.checks/
+workspaces/
+*.tsbuildinfo
+*.log

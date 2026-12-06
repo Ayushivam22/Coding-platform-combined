@@ -1,11 +1,6 @@
-function getContestStatus(startTime, endTime, now = new Date()) {
-  const s = new Date(startTime).getTime();
-  const e = new Date(endTime).getTime();
-  const n = now.getTime();
-  if (n < s) return "UPCOMING";
-  if (n > e) return "ENDED";
-  return "LIVE";
-}
+import { publicProblem, contestStatus } from './domain.js';
+import { enqueueSubmission } from './submission-service.js';
+const getContestStatus = contestStatus;
 
 function computeProblemScore(basePoints, wrongAttempts, deduction) {
   const raw = basePoints - wrongAttempts * deduction;
@@ -49,7 +44,7 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
         })),
       });
     } catch (err) {
-      res.status(500).json({ error: err.message });
+      res.status(500).json({ error: "Contest operation failed" });
     }
   });
 
@@ -87,7 +82,7 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
       const subRes = await pool.query(
         `SELECT problem_id, verdict, submitted_at
          FROM contest_submissions
-         WHERE contest_id = $1 AND user_id = $2
+         WHERE contest_id = $1 AND user_id = $2 AND verified
          ORDER BY submitted_at ASC`,
         [c.id, req.user.id]
       );
@@ -110,7 +105,7 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
           difficulty: p.difficulty,
           description: p.description,
           starterCode: p.starter_code || {},
-          testcases: p.testcases || [],
+          testcases: publicProblem(p).testcases,
           orderIndex: p.order_index,
           points: p.points,
           solved: Boolean(firstAc),
@@ -134,10 +129,10 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
           isRegistered: c.is_registered,
           status: getContestStatus(c.start_time, c.end_time, now),
         },
-        problems,
+        problems: req.user.role === 'admin' || (getContestStatus(c.start_time, c.end_time, now) !== 'UPCOMING' && c.is_registered) ? problems : [],
       });
     } catch (err) {
-      res.status(500).json({ error: err.message });
+      res.status(500).json({ error: "Contest operation failed" });
     }
   });
 
@@ -157,7 +152,7 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
     if (!title || !startTime || !endTime) {
       return res.status(400).json({ error: "Title, startTime, and endTime are required" });
     }
-    if (new Date(endTime) <= new Date(startTime)) {
+    if (!Number.isFinite(Date.parse(startTime)) || !Number.isFinite(Date.parse(endTime)) || new Date(endTime) <= new Date(startTime)) {
       return res.status(400).json({ error: "endTime must be after startTime" });
     }
     if (!Array.isArray(problems) || problems.length === 0) {
@@ -217,7 +212,7 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
       });
     } catch (err) {
       await client.query("ROLLBACK");
-      res.status(500).json({ error: err.message });
+      res.status(500).json({ error: "Contest operation failed" });
     } finally {
       client.release();
     }
@@ -250,7 +245,7 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
              end_time = COALESCE($5, end_time),
              wrong_penalty_minutes = COALESCE($6, wrong_penalty_minutes),
              wrong_point_deduction = COALESCE($7, wrong_point_deduction)
-         WHERE id = $1
+         WHERE id = $1 AND start_time > NOW()
          RETURNING *`,
         [
           req.params.id,
@@ -293,7 +288,7 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
       });
     } catch (err) {
       await client.query("ROLLBACK");
-      res.status(500).json({ error: err.message });
+      res.status(500).json({ error: "Contest operation failed" });
     } finally {
       client.release();
     }
@@ -302,11 +297,11 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
   // Admin: Delete contest
   app.delete("/api/contests/:id", authMiddleware, adminMiddleware, async (req, res) => {
     try {
-      const { rowCount } = await pool.query("DELETE FROM contests WHERE id = $1", [req.params.id]);
+      const { rowCount } = await pool.query("DELETE FROM contests WHERE id = $1 AND start_time > NOW()", [req.params.id]);
       if (!rowCount) return res.status(404).json({ error: "Contest not found" });
       res.json({ deleted: true });
     } catch (err) {
-      res.status(500).json({ error: err.message });
+      res.status(500).json({ error: "Contest operation failed" });
     }
   });
 
@@ -325,68 +320,13 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
       );
       res.json({ registered: true });
     } catch (err) {
-      res.status(500).json({ error: err.message });
+      res.status(500).json({ error: "Contest operation failed" });
     }
   });
 
-  // User: Submit code inside a live contest
-  app.post("/api/contests/:id/submit", authMiddleware, async (req, res) => {
-    const { problemId, language, verdict, executionTime, testsPassed, totalTests, code } =
-      req.body || {};
-    if (!problemId || !verdict) {
-      return res.status(400).json({ error: "problemId and verdict are required" });
-    }
-
-    try {
-      const contestRes = await pool.query(
-        "SELECT id, start_time, end_time FROM contests WHERE id = $1",
-        [req.params.id]
-      );
-      const contest = contestRes.rows[0];
-      if (!contest) return res.status(404).json({ error: "Contest not found" });
-
-      const status = getContestStatus(contest.start_time, contest.end_time);
-      if (status !== "LIVE") {
-        return res.status(403).json({ error: `Contest is ${status.toLowerCase()}; ranked submissions are closed` });
-      }
-
-      const partRes = await pool.query(
-        "SELECT 1 FROM contest_participants WHERE contest_id = $1 AND user_id = $2",
-        [contest.id, req.user.id]
-      );
-      if (!partRes.rows[0]) {
-        return res.status(403).json({ error: "Please register for the contest before submitting" });
-      }
-
-      const probCheck = await pool.query(
-        "SELECT 1 FROM contest_problems WHERE contest_id = $1 AND problem_id = $2",
-        [contest.id, problemId]
-      );
-      if (!probCheck.rows[0]) {
-        return res.status(404).json({ error: "Problem is not part of this contest" });
-      }
-
-      const { rows } = await pool.query(
-        `INSERT INTO contest_submissions (contest_id, user_id, problem_id, language, verdict, execution_time, tests_passed, total_tests, code)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-         RETURNING id, submitted_at`,
-        [
-          contest.id,
-          req.user.id,
-          problemId,
-          language || "cpp",
-          verdict,
-          Math.round(Number(executionTime) || 0),
-          Math.round(Number(testsPassed) || 0),
-          Math.round(Number(totalTests) || 0),
-          code || "",
-        ]
-      );
-
-      res.status(201).json({ id: rows[0].id, submittedAt: rows[0].submitted_at });
-    } catch (err) {
-      res.status(500).json({ error: err.message });
-    }
+  app.post('/api/contests/:id/submit', authMiddleware, async (req, res) => {
+    try { res.status(202).json(await enqueueSubmission(pool, req.user, req.body, req.params.id)); }
+    catch (error) { res.status(error.status || 500).json({ error: error.status ? error.message : 'Unable to queue submission' }); }
   });
 
   // Leaderboard: LeetCode-style ranking
@@ -416,7 +356,7 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
       const subRes = await pool.query(
         `SELECT user_id, problem_id, verdict, submitted_at
          FROM contest_submissions
-         WHERE contest_id = $1
+         WHERE contest_id = $1 AND verified
          ORDER BY submitted_at ASC`,
         [contest.id]
       );
@@ -523,7 +463,7 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
           wrongPointDeduction: deduction,
           status: getContestStatus(contest.start_time, contest.end_time),
         },
-        problems: probRes.rows.map((p) => ({
+        problems: getContestStatus(contest.start_time, contest.end_time) === 'UPCOMING' && req.user.role !== 'admin' ? [] : probRes.rows.map((p) => ({
           id: p.problem_id,
           orderIndex: p.order_index,
           points: p.points,
@@ -532,7 +472,7 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
         leaderboard,
       });
     } catch (err) {
-      res.status(500).json({ error: err.message });
+      res.status(500).json({ error: "Contest operation failed" });
     }
   });
 }

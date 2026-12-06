@@ -5,8 +5,9 @@ const EMPTY_FORM = {
   id: "",
   title: "",
   difficulty: "Easy",
+  timeLimitMs: 2000, memoryLimitMb: 256, publicationStatus: "published",
   description: "",
-  testcases: [{ input: "", expectedOutput: "" }],
+  testcases: [{ input: "", expectedOutput: "", isSample: false }],
 };
 
 export default function AdminModal({ problems, onClose, onProblemsChange }) {
@@ -27,10 +28,11 @@ export default function AdminModal({ problems, onClose, onProblemsChange }) {
       id: p.id,
       title: p.title,
       difficulty: p.difficulty || "Easy",
+      timeLimitMs: p.timeLimitMs || 2000, memoryLimitMb: p.memoryLimitMb || 256, publicationStatus: p.publicationStatus || "published",
       description: p.description || "",
       testcases: p.testcases?.length
         ? p.testcases.map((tc) => ({ ...tc }))
-        : [{ input: "", expectedOutput: "" }],
+        : [{ input: "", expectedOutput: "", isSample: false }],
     });
     setError("");
   };
@@ -44,6 +46,7 @@ export default function AdminModal({ problems, onClose, onProblemsChange }) {
         const updated = await updateProblem(editingId, {
           title: form.title,
           difficulty: form.difficulty,
+          timeLimitMs: form.timeLimitMs, memoryLimitMb: form.memoryLimitMb, publicationStatus: form.publicationStatus,
           description: form.description,
           testcases: form.testcases,
         });
@@ -52,6 +55,7 @@ export default function AdminModal({ problems, onClose, onProblemsChange }) {
         const created = await createProblem({
           title: form.title,
           difficulty: form.difficulty,
+          timeLimitMs: form.timeLimitMs, memoryLimitMb: form.memoryLimitMb, publicationStatus: form.publicationStatus,
           description: form.description,
           testcases: form.testcases,
           starterCode: {
@@ -189,7 +193,7 @@ export default function AdminModal({ problems, onClose, onProblemsChange }) {
                   onClick={() =>
                     setForm((prev) => ({
                       ...prev,
-                      testcases: [...prev.testcases, { input: "", expectedOutput: "" }],
+                      testcases: [...prev.testcases, { input: "", expectedOutput: "", isSample: false }],
                     }))
                   }
                   className="px-2 py-0.5 rounded border border-white/10 hover:bg-zinc-800"
@@ -214,6 +218,11 @@ export default function AdminModal({ problems, onClose, onProblemsChange }) {
                       onChange={(e) => updateTestcase(idx, "expectedOutput", e.target.value)}
                       className="flex-1 p-1.5 rounded border border-white/10 bg-[#16181d] text-zinc-100 font-mono"
                     />
+                    <label className="flex items-center gap-2 text-xs text-zinc-300">
+                      <input type="checkbox" checked={tc.isSample === true}
+                        onChange={e => updateTestcase(idx, 'isSample', e.target.checked)} />
+                      Public sample
+                    </label>
                     {form.testcases.length > 1 && (
                       <button
                         type="button"
@@ -233,6 +242,19 @@ export default function AdminModal({ problems, onClose, onProblemsChange }) {
               ))}
             </div>
 
+            <div className="grid grid-cols-3 gap-3 text-xs">
+              <label>Time limit (ms)<input type="number" min="100" max="5000" value={form.timeLimitMs}
+                onChange={e => setForm(prev => ({ ...prev, timeLimitMs: Number(e.target.value) }))}
+                className="w-full p-2 bg-zinc-900 border border-white/10 rounded" /></label>
+              <label>Memory cap (MB)<input type="number" min="32" max="512" value={form.memoryLimitMb}
+                onChange={e => setForm(prev => ({ ...prev, memoryLimitMb: Number(e.target.value) }))}
+                className="w-full p-2 bg-zinc-900 border border-white/10 rounded" /></label>
+              <label>Status<select value={form.publicationStatus}
+                onChange={e => setForm(prev => ({ ...prev, publicationStatus: e.target.value }))}
+                className="w-full p-2 bg-zinc-900 border border-white/10 rounded">
+                <option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option>
+              </select></label>
+            </div>
             {error && (
               <div className="text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded px-3 py-1.5">
                 {error}

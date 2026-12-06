@@ -1,17 +1,19 @@
 import pg from "pg";
-import bcrypt from "bcryptjs";
+import { migrate } from "./migrate.js";
 
 const { Pool } = pg;
 
 export const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: process.env.DATABASE_URL?.includes("localhost")
-    ? false
-    : { rejectUnauthorized: false },
+  ssl: process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: true } : false,
 });
 
 export async function initDb() {
-  await pool.query(`
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query('SELECT pg_advisory_xact_lock(74021001)');
+    await client.query(`
     CREATE TABLE IF NOT EXISTS users (
       id SERIAL PRIMARY KEY,
       username TEXT UNIQUE NOT NULL,
@@ -95,21 +97,10 @@ export async function initDb() {
       ON contest_submissions (contest_id, user_id, problem_id, submitted_at);
   `);
 
-  // Seed default simple user & admin user
-  const userHash = await bcrypt.hash("user123", 10);
-  const adminHash = await bcrypt.hash("admin123", 10);
-
-  await pool.query(
-    `INSERT INTO users (username, password_hash, role)
-     VALUES ($1, $2, 'user')
-     ON CONFLICT (username) DO NOTHING`,
-    ["user", userHash]
-  );
-
-  await pool.query(
-    `INSERT INTO users (username, password_hash, role)
-     VALUES ($1, $2, 'admin')
-     ON CONFLICT (username) DO NOTHING`,
-    ["admin", adminHash]
-  );
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally { client.release(); }
+  await migrate(pool);
 }

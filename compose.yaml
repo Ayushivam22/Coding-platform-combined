@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:17.7
+    environment:
+      POSTGRES_DB: codeforge_dev
+      POSTGRES_USER: codeforge
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run node scripts/setup-local.mjs first}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - codeforge_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U codeforge -d codeforge_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  codeforge_pg:
