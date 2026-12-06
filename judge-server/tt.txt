@@ -1,0 +1,59 @@
+I’ve seen a lot of people building coding platforms, and there’s one common thing I’ve noticed: Everyone seems to be using Judge0 as the execution engine.
+Nothing wrong with that.
+But honestly, I didn’t want to just plug in an API and call it a day. 
+I wanted to know: What actually happens when you press “Run Code”?
+So instead of using an existing judge, I decided to build my own execution engine from scratch.
+I started with a much simpler goal than a full-fledged online judge:
+Send code + input → securely compile and execute it → return the output.
+And that turned into a surprisingly interesting systems problem.
+ What I built
+The current system supports:
+→ C
+→ C++
+→ Python
+The architecture is roughly:
+Client → Express API → Redis Queue → Judge Server → Docker → Output
+The API receives the source code, input, and language, then creates a job and pushes it into Redis.
+The interesting part starts on the Judge Server.
+Instead of continuously polling jobs from Redis, I implemented a custom Promise-based semaphore to control the number of concurrent executions.
+The idea is simple:
+No execution slot → don't dequeue the job.
+The job stays safely in Redis until the Judge Server has capacity to execute it.
+Once a semaphore permit is available:
+1. Acquire a permit
+2. Dequeue a job from Redis
+3. Create an isolated workspace
+4. Mount the workspace into a Docker container
+5. Compile the submitted code
+6. Execute it with the provided input
+7. Capture stdout/stderr
+8. Release the semaphore
+9. Return the result
+10. Clean everything up
+The execution environment
+Every submission gets its own isolated Docker container.
+I’ve also added:
+- Non-root execution
+- Disabled network access
+- Restricted Linux capabilities
+- CPU limits
+- Memory limits
+- Execution timeouts
+- Temporary per-submission workspaces
+The Docker images contain the required language toolchains, while the actual execution logic stays outside the image.
+Why build this instead of using Judge0?
+Because for me, the interesting part wasn't just building a coding platform.
+It was understanding the machinery underneath one.
+How do you control concurrency?
+How do you prevent one user's code from affecting another?
+How do you safely compile arbitrary code?
+How do you manage execution resources?
+How does a queue interact with an execution scheduler?
+And most importantly:
+What actually happens between “Run Code” and the output appearing on your screen?
+There’s still a lot I want to improve — better failure handling, more languages, stronger isolation, distributed workers, observability, and eventually turning this into a proper online judge.
+But for now, I’m happy that I didn't just call someone else's judge API.
+I built one.
+And now I finally understand what’s happening behind that Run button. 
+Try it out at : compile.ayushshivam.site/execute
+#SystemDesign #BackendDevelopment #Docker #Redis #NodeJS #Cpp #Python #DevOps #SoftwareEngineering #OnlineJudge

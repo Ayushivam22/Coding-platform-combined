@@ -1,0 +1,300 @@
+import { useState, useEffect, useCallback, useRef } from "react";
+import Header from "./components/Header";
+import ProblemPane from "./components/ProblemPane";
+import CodeEditorPane from "./components/CodeEditorPane";
+import ConsolePane from "./components/ConsolePane";
+import SettingsModal from "./components/SettingsModal";
+import { PROBLEMS, PLAYGROUND_TEMPLATES } from "./lib/problems";
+import { executeCode, checkHealth } from "./lib/api";
+
+function normalizeOutput(s) {
+  if (!s) return "";
+  return s.replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim().split(/\s+/).join(" ");
+}
+
+export default function App() {
+  const [mode, setMode] = useState("problem"); // "problem" | "playground"
+  const [language, setLanguage] = useState("cpp");
+  const [problem, setProblem] = useState(PROBLEMS[0]);
+  const [code, setCode] = useState(PROBLEMS[0].starterCode.cpp);
+  const [serverStatus, setServerStatus] = useState({ online: false, latency: null });
+  const [isRunning, setIsRunning] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  // Console state
+  const [activeConsoleTab, setActiveConsoleTab] = useState("testcases");
+  const [activeTestcaseIdx, setActiveTestcaseIdx] = useState(0);
+  const [stdinValue, setStdinValue] = useState("");
+  const [runOutput, setRunOutput] = useState(null);
+  const [testResults, setTestResults] = useState(null);
+  const [submissions, setSubmissions] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("pxj_subs") || "[]"); } catch { return []; }
+  });
+
+  // Refs
+  const codeRef = useRef(code);
+  codeRef.current = code;
+
+  // ── Health check loop ──
+  useEffect(() => {
+    checkHealth().then(setServerStatus);
+    const id = setInterval(() => checkHealth().then(setServerStatus), 12000);
+    return () => clearInterval(id);
+  }, []);
+
+  // ── Switch problem ──
+  const switchProblem = useCallback((p) => {
+    setProblem(p);
+    setCode(p.starterCode[language] || "");
+    setActiveTestcaseIdx(0);
+    setRunOutput(null);
+    setTestResults(null);
+  }, [language]);
+
+  // ── Switch language ──
+  const switchLanguage = useCallback((lang) => {
+    setLanguage(lang);
+    if (mode === "problem") {
+      setCode(problem.starterCode[lang] || "");
+    } else {
+      setCode(PLAYGROUND_TEMPLATES[lang] || "");
+    }
+  }, [mode, problem]);
+
+  // ── Switch mode ──
+  const switchMode = useCallback((newMode) => {
+    setMode(newMode);
+    if (newMode === "playground") {
+      setCode(PLAYGROUND_TEMPLATES[language] || "");
+      setActiveConsoleTab("stdin");
+    } else {
+      setCode(problem.starterCode[language] || "");
+      setActiveConsoleTab("testcases");
+    }
+    setRunOutput(null);
+    setTestResults(null);
+  }, [language, problem]);
+
+  // ── Run (Ctrl+Enter) ──
+  const handleRun = useCallback(async () => {
+    if (isRunning) return;
+    setIsRunning(true);
+    setActiveConsoleTab("output");
+
+    const stdin = mode === "playground"
+      ? stdinValue
+      : (problem.testcases[activeTestcaseIdx]?.input || "");
+
+    try {
+      const res = await executeCode({ language, code: codeRef.current, stdin });
+      setRunOutput(res);
+    } catch (err) {
+      setRunOutput({ status: "INTERNAL_ERROR", stdout: "", stderr: err.message, exitCode: null, executionTime: 0 });
+    } finally {
+      setIsRunning(false);
+    }
+  }, [isRunning, mode, stdinValue, problem, activeTestcaseIdx, language]);
+
+  // ── Submit (Ctrl+Shift+Enter) ──
+  const handleSubmit = useCallback(async () => {
+    if (isSubmitting || mode !== "problem") return;
+    setIsSubmitting(true);
+    setActiveConsoleTab("results");
+
+    const results = [];
+    let overallVerdict = "ACCEPTED";
+    let totalTime = 0;
+
+    try {
+      for (let i = 0; i < problem.testcases.length; i++) {
+        const tc = problem.testcases[i];
+        const res = await executeCode({ language, code: codeRef.current, stdin: tc.input });
+        totalTime += res.executionTime || 0;
+
+        if (res.status === "COMPILE_ERROR" || res.status === "RUNTIME_ERROR" || res.status === "TIME_LIMIT_EXCEEDED") {
+          overallVerdict = res.status;
+          results.push({ caseNumber: i + 1, input: tc.input, expectedOutput: tc.expectedOutput, actualOutput: res.stdout || "", passed: false, verdict: res.status, stderr: res.stderr, executionTime: res.executionTime });
+          break;
+        }
+
+        const passed = normalizeOutput(res.stdout) === normalizeOutput(tc.expectedOutput);
+        if (!passed && overallVerdict === "ACCEPTED") overallVerdict = "WRONG_ANSWER";
+        results.push({ caseNumber: i + 1, input: tc.input, expectedOutput: tc.expectedOutput, actualOutput: res.stdout || "", passed, verdict: passed ? "ACCEPTED" : "WRONG_ANSWER", executionTime: res.executionTime });
+      }
+
+      const evaluation = {
+        verdict: overallVerdict,
+        totalExecutionTime: totalTime,
+        testsPassed: results.filter((r) => r.passed).length,
+        totalTests: problem.testcases.length,
+        results,
+      };
+      setTestResults(evaluation);
+
+      // Save to submission history
+      const sub = {
+        id: Date.now(),
+        timestamp: new Date().toISOString(),
+        problemId: problem.id,
+        problemTitle: problem.title,
+        language,
+        verdict: overallVerdict,
+        executionTime: totalTime,
+        testsPassed: evaluation.testsPassed,
+        totalTests: evaluation.totalTests,
+        code: codeRef.current,
+      };
+      setSubmissions((prev) => {
+        const next = [sub, ...prev].slice(0, 50);
+        try {
+          localStorage.setItem("pxj_subs", JSON.stringify(next));
+        } catch {
+          // Ignore storage access errors
+        }
+        return next;
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  }, [isSubmitting, mode, problem, language]);
+
+  // ── Keyboard shortcuts ──
+  useEffect(() => {
+    const handler = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        handleRun();
+      }
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === "Enter") {
+        e.preventDefault();
+        handleSubmit();
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [handleRun, handleSubmit]);
+
+  // ── Restore code from a past submission ──
+  const restoreCode = useCallback((subCode) => {
+    setCode(subCode);
+  }, []);
+
+  // ── Splitter state ──
+  const [leftWidth, setLeftWidth] = useState(42); // percentage
+  const [editorHeight, setEditorHeight] = useState(60); // percentage
+  const isDraggingH = useRef(false);
+  const isDraggingV = useRef(false);
+  const containerRef = useRef(null);
+  const rightPaneRef = useRef(null);
+
+  useEffect(() => {
+    const onMove = (e) => {
+      if (isDraggingH.current && containerRef.current) {
+        const rect = containerRef.current.getBoundingClientRect();
+        const pct = ((e.clientX - rect.left) / rect.width) * 100;
+        if (pct > 18 && pct < 72) setLeftWidth(pct);
+      }
+      if (isDraggingV.current && rightPaneRef.current) {
+        const rect = rightPaneRef.current.getBoundingClientRect();
+        const pct = ((e.clientY - rect.top) / rect.height) * 100;
+        if (pct > 20 && pct < 85) setEditorHeight(pct);
+      }
+    };
+    const onUp = () => {
+      isDraggingH.current = false;
+      isDraggingV.current = false;
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+    return () => { window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp); };
+  }, []);
+
+  return (
+    <div className="flex flex-col w-screen h-screen bg-[var(--color-background)] overflow-hidden">
+      <Header
+        mode={mode}
+        onModeChange={switchMode}
+        language={language}
+        onLanguageChange={switchLanguage}
+        problem={problem}
+        problems={PROBLEMS}
+        onProblemChange={switchProblem}
+        serverStatus={serverStatus}
+        isRunning={isRunning}
+        isSubmitting={isSubmitting}
+        onRun={handleRun}
+        onSubmit={handleSubmit}
+        onSettingsOpen={() => setSettingsOpen(true)}
+      />
+
+      <main className="flex flex-1 overflow-hidden" ref={containerRef}>
+        {/* Left Pane — Problem Statement */}
+        {mode === "problem" && (
+          <>
+            <div style={{ width: `${leftWidth}%` }} className="flex-shrink-0 h-full overflow-hidden">
+              <ProblemPane
+                problem={problem}
+                submissions={submissions.filter((s) => s.problemId === problem.id)}
+                onRestoreCode={restoreCode}
+              />
+            </div>
+
+            {/* Horizontal Splitter */}
+            <div
+              className="w-1.5 cursor-col-resize hover:bg-primary/30 transition-colors flex-shrink-0 relative group"
+              onMouseDown={() => { isDraggingH.current = true; document.body.style.cursor = "col-resize"; document.body.style.userSelect = "none"; }}
+            >
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-0.5 h-6 bg-border rounded-full group-hover:bg-primary group-hover:h-9 transition-all" />
+            </div>
+          </>
+        )}
+
+        {/* Right Pane — Editor + Console */}
+        <div className="flex-1 flex flex-col min-w-[380px] h-full" ref={rightPaneRef}>
+          {/* Editor */}
+          <div style={{ height: `${editorHeight}%` }} className="flex-shrink-0 flex flex-col overflow-hidden">
+            <CodeEditorPane
+              language={language}
+              code={code}
+              onCodeChange={setCode}
+              onLanguageChange={switchLanguage}
+              onResetCode={() => {
+                if (mode === "problem") setCode(problem.starterCode[language] || "");
+                else setCode(PLAYGROUND_TEMPLATES[language] || "");
+              }}
+            />
+          </div>
+
+          {/* Vertical Splitter */}
+          <div
+            className="h-1.5 cursor-row-resize hover:bg-primary/30 transition-colors flex-shrink-0 relative group"
+            onMouseDown={() => { isDraggingV.current = true; document.body.style.cursor = "row-resize"; document.body.style.userSelect = "none"; }}
+          >
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-0.5 w-6 bg-border rounded-full group-hover:bg-primary group-hover:w-9 transition-all" />
+          </div>
+
+          {/* Console */}
+          <div className="flex-1 flex flex-col overflow-hidden bg-[var(--color-surface-1)] border-t border-border">
+            <ConsolePane
+              mode={mode}
+              problem={problem}
+              activeTab={activeConsoleTab}
+              onTabChange={setActiveConsoleTab}
+              activeTestcaseIdx={activeTestcaseIdx}
+              onTestcaseIdxChange={setActiveTestcaseIdx}
+              stdinValue={stdinValue}
+              onStdinChange={setStdinValue}
+              runOutput={runOutput}
+              testResults={testResults}
+            />
+          </div>
+        </div>
+      </main>
+
+      {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} onHealthCheck={() => checkHealth().then(setServerStatus)} />}
+    </div>
+  );
+}
