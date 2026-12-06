@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
+const PAGE_SIZE = 10;
 const DIFFICULTY_ORDER = { Easy: 1, Medium: 2, Hard: 3 };
 
 const DIFFICULTY_STYLES = {
@@ -45,6 +46,11 @@ export default function ProblemsPage({
   const [categoryFilter, setCategoryFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [sortBy, setSortBy] = useState("default");
+  const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, difficultyFilter, categoryFilter, statusFilter, sortBy]);
 
   const solvedIds = useMemo(
     () =>
@@ -128,6 +134,11 @@ export default function ProblemsPage({
   const easyCount = problems.filter((p) => p.difficulty === "Easy").length;
   const medCount = problems.filter((p) => p.difficulty === "Medium").length;
   const hardCount = problems.filter((p) => p.difficulty === "Hard").length;
+
+  const totalPages = Math.max(1, Math.ceil(filteredProblems.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const startIdx = (currentPage - 1) * PAGE_SIZE;
+  const paginatedProblems = filteredProblems.slice(startIdx, startIdx + PAGE_SIZE);
 
   return (
     <div className="flex flex-col w-screen h-screen bg-[#0f1115] text-zinc-200 overflow-hidden">
@@ -238,11 +249,10 @@ export default function ProblemsPage({
                 key={d}
                 type="button"
                 onClick={() => setDifficultyFilter(d)}
-                className={`px-2.5 py-1 rounded-[5px] transition-colors ${
-                  difficultyFilter === d
+                className={`px-2.5 py-1 rounded-[5px] transition-colors ${difficultyFilter === d
                     ? "bg-zinc-800 text-zinc-100 font-medium"
                     : "text-zinc-400 hover:text-zinc-200"
-                }`}
+                  }`}
               >
                 {d === "ALL" ? "All" : d}
               </button>
@@ -295,13 +305,13 @@ export default function ProblemsPage({
             <div className="col-span-1 text-right">Action</div>
           </div>
 
-          {filteredProblems.length === 0 ? (
+          {paginatedProblems.length === 0 ? (
             <div className="p-10 text-center text-xs text-zinc-500">
               No problems match your filters.
             </div>
           ) : (
             <div className="divide-y divide-white/10">
-              {filteredProblems.map((p) => (
+              {paginatedProblems.map((p) => (
                 <div
                   key={p.id}
                   onClick={() => onSelectProblem(p)}
@@ -339,10 +349,9 @@ export default function ProblemsPage({
 
                   <div className="col-span-2">
                     <span
-                      className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${
-                        DIFFICULTY_STYLES[p.difficulty] ||
+                      className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${DIFFICULTY_STYLES[p.difficulty] ||
                         "bg-zinc-800 text-zinc-300 border-white/10"
-                      }`}
+                        }`}
                     >
                       {p.difficulty}
                     </span>
@@ -362,6 +371,56 @@ export default function ProblemsPage({
                   </div>
                 </div>
               ))}
+            </div>
+          )}
+
+          {filteredProblems.length > 0 && (
+            <div className="px-4 py-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-400">
+              <div>
+                Showing{" "}
+                <span className="text-zinc-100 font-medium">{startIdx + 1}</span>
+                –
+                <span className="text-zinc-100 font-medium">
+                  {Math.min(startIdx + PAGE_SIZE, filteredProblems.length)}
+                </span>{" "}
+                of{" "}
+                <span className="text-zinc-100 font-medium">
+                  {filteredProblems.length}
+                </span>{" "}
+                problems
+              </div>
+
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  disabled={currentPage <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="px-2.5 py-1 rounded-md border border-white/10 text-zinc-300 hover:bg-zinc-800 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                >
+                  Prev
+                </button>
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => (
+                  <button
+                    key={num}
+                    type="button"
+                    onClick={() => setPage(num)}
+                    className={`px-2.5 py-1 rounded-md border transition-colors ${num === currentPage
+                        ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-400 font-medium"
+                        : "border-white/10 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800"
+                      }`}
+                  >
+                    {num}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  disabled={currentPage >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="px-2.5 py-1 rounded-md border border-white/10 text-zinc-300 hover:bg-zinc-800 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                >
+                  Next
+                </button>
+              </div>
             </div>
           )}
         </div>
