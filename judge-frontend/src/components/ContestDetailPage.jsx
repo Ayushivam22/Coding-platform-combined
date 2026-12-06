@@ -15,7 +15,7 @@ const DIFFICULTY_STYLES = {
 const STATUS_BADGE = {
   LIVE: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
   UPCOMING: "bg-amber-500/15 text-amber-300 border-amber-500/30",
-  ENDED: "bg-zinc-800 text-zinc-400 border-white/10",
+  ENDED: "bg-white/[0.06] text-zinc-400 border-white/10",
 };
 
 const VERDICT_STYLE = {
@@ -149,19 +149,19 @@ export default function ContestDetailPage({
   const myEarnedPoints = problems.reduce((sum, p) => sum + (p.earnedPoints || 0), 0);
 
   return (
-    <div className="flex-1 overflow-y-auto bg-[#0f1115] text-zinc-200">
-      <main className="p-6 max-w-6xl w-full mx-auto space-y-5">
+    <div className="flex-1 overflow-y-auto bg-[#0b0d11] text-zinc-200">
+      <main className="w-full max-w-[1600px] mx-auto px-6 sm:px-8 lg:px-10 py-8 space-y-6">
         <div className="flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={onBackToContests}
-            className="text-xs px-2.5 py-1 rounded-md border border-white/10 text-zinc-300 hover:bg-zinc-800 transition-colors"
+            className="text-xs px-3.5 py-1.5 rounded-full border border-white/10 text-zinc-300 hover:bg-white/[0.05] transition-colors"
           >
             ← Back to Contests
           </button>
           {contest && (
             <span
-              className={`text-xs font-mono px-3 py-1 rounded-md border bg-[#16181d] ${
+              className={`text-xs font-mono px-4 py-1.5 rounded-full border bg-[#13161c] ${
                 contest.status === "LIVE"
                   ? "border-emerald-500/30 text-emerald-400"
                   : contest.status === "UPCOMING"
@@ -175,35 +175,37 @@ export default function ContestDetailPage({
         </div>
 
         {error && (
-          <div className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-md px-3.5 py-2">
+          <div className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-2xl px-4 py-3">
             {error}
           </div>
         )}
 
         {loading ? (
-          <div className="text-xs text-zinc-500 py-10 text-center">Loading contest...</div>
+          <div className="text-xs text-zinc-500 py-16 text-center">Loading contest...</div>
         ) : contest ? (
           <>
-            {/* LeetCode-style Contest Banner */}
-            <div className="rounded-lg border border-white/10 bg-[#16181d] p-5 flex flex-wrap items-center justify-between gap-4">
-              <div className="space-y-1.5">
+            {/* Editorial Contest Header */}
+            <div className="pb-6 border-b border-white/[0.06] flex flex-wrap items-end justify-between gap-5">
+              <div className="space-y-2">
                 <div className="flex items-center gap-2.5 flex-wrap">
-                  <h1 className="text-lg font-semibold text-zinc-100">{contest.title}</h1>
+                  <h1 className="text-2xl font-semibold tracking-tight text-zinc-100">
+                    {contest.title}
+                  </h1>
                   <span
-                    className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                    className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full border ${
                       STATUS_BADGE[contest.status] || STATUS_BADGE.ENDED
                     }`}
                   >
                     {contest.status === "LIVE" ? "ONGOING" : contest.status}
                   </span>
                   {contest.creatorUsername && (
-                    <span className="text-[11px] text-zinc-500">
+                    <span className="text-xs text-zinc-500">
                       by @{contest.creatorUsername}
                     </span>
                   )}
                 </div>
                 {contest.description && (
-                  <p className="text-xs text-zinc-400">{contest.description}</p>
+                  <p className="text-xs text-zinc-400 max-w-2xl">{contest.description}</p>
                 )}
                 <div className="text-[11px] text-zinc-500 flex flex-wrap gap-x-4 gap-y-1 pt-0.5">
                   <span>{formatDateTime(contest.startTime)} — {formatDateTime(contest.endTime)}</span>
@@ -216,15 +218,13 @@ export default function ContestDetailPage({
               </div>
 
               {!isAdmin && (
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-3">
                   {contest.isRegistered && (
-                    <div className="text-right mr-2">
-                      <div className="text-[10px] uppercase tracking-wider text-zinc-500">
-                        Your Score
-                      </div>
-                      <div className="text-sm font-semibold text-emerald-400">
+                    <div className="px-4 py-1.5 rounded-full border border-white/10 bg-[#13161c] text-xs">
+                      <span className="text-zinc-500 mr-1.5">Your Score</span>
+                      <span className="font-semibold text-emerald-400">
                         {myEarnedPoints} / {totalMaxPoints}
-                      </div>
+                      </span>
                     </div>
                   )}
                   {!contest.isRegistered && contest.status !== "ENDED" ? (
@@ -232,16 +232,16 @@ export default function ContestDetailPage({
                       type="button"
                       disabled={registering}
                       onClick={handleRegister}
-                      className="text-xs px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-medium disabled:opacity-50"
+                      className="text-xs px-5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium disabled:opacity-50 transition-colors"
                     >
                       {registering ? "Registering..." : "Register for Contest"}
                     </button>
                   ) : contest.isRegistered ? (
-                    <span className="text-xs px-3 py-1.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 font-medium">
+                    <span className="text-xs px-4 py-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 font-medium">
                       Registered
                     </span>
                   ) : (
-                    <span className="text-xs px-3 py-1.5 rounded-md border border-white/10 bg-[#0f1115] text-zinc-400">
+                    <span className="text-xs px-4 py-1.5 rounded-full border border-white/10 bg-[#13161c] text-zinc-400">
                       Practice Mode
                     </span>
                   )}
@@ -249,15 +249,15 @@ export default function ContestDetailPage({
               )}
             </div>
 
-            {/* Tabs */}
-            <div className="flex items-center justify-between border-b border-white/10 pb-2">
-              <div className="flex items-center gap-1.5 text-xs">
+            {/* Pill Tabs */}
+            <div className="flex items-center justify-between">
+              <div className="inline-flex items-center p-1 rounded-full bg-[#13161c] border border-white/[0.08] text-xs">
                 <button
                   type="button"
                   onClick={() => setTab("problems")}
-                  className={`px-3 py-1.5 rounded-md font-medium transition-colors ${
+                  className={`px-4 py-1.5 rounded-full font-medium transition-all ${
                     tab === "problems"
-                      ? "bg-zinc-800 text-zinc-100"
+                      ? "bg-white/[0.1] text-zinc-100"
                       : "text-zinc-400 hover:text-zinc-200"
                   }`}
                 >
@@ -269,9 +269,9 @@ export default function ContestDetailPage({
                     setTab("leaderboard");
                     loadLeaderboard();
                   }}
-                  className={`px-3 py-1.5 rounded-md font-medium transition-colors ${
+                  className={`px-4 py-1.5 rounded-full font-medium transition-all ${
                     tab === "leaderboard"
-                      ? "bg-zinc-800 text-zinc-100"
+                      ? "bg-white/[0.1] text-zinc-100"
                       : "text-zinc-400 hover:text-zinc-200"
                   }`}
                 >
@@ -281,9 +281,9 @@ export default function ContestDetailPage({
                   <button
                     type="button"
                     onClick={() => setTab("submissions")}
-                    className={`px-3 py-1.5 rounded-md font-medium transition-colors ${
+                    className={`px-4 py-1.5 rounded-full font-medium transition-all ${
                       tab === "submissions"
-                        ? "bg-zinc-800 text-zinc-100"
+                        ? "bg-white/[0.1] text-zinc-100"
                         : "text-zinc-400 hover:text-zinc-200"
                     }`}
                   >
@@ -294,39 +294,39 @@ export default function ContestDetailPage({
             </div>
 
             {tab === "problems" && (
-              <div className="rounded-lg border border-white/10 bg-[#16181d] divide-y divide-white/10">
+              <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] divide-y divide-white/[0.06] overflow-hidden">
                 {contest.status === "UPCOMING" && !isAdmin ? (
-                  <div className="p-10 text-center text-xs text-zinc-400">
+                  <div className="p-12 text-center text-xs text-zinc-400">
                     Contest hasn&apos;t started yet. Problems unlock when the countdown reaches 00:00:00.
                   </div>
                 ) : problems.length === 0 ? (
-                  <div className="p-8 text-center text-xs text-zinc-500">
+                  <div className="p-10 text-center text-xs text-zinc-500">
                     No problems assigned to this contest.
                   </div>
                 ) : (
                   problems.map((p) => (
                     <div
                       key={p.id}
-                      className="px-4 py-3.5 flex items-center justify-between gap-4 hover:bg-white/[0.02] text-xs"
+                      className="px-6 py-4 flex items-center justify-between gap-4 hover:bg-white/[0.02] text-xs transition-colors"
                     >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span className="w-8 h-8 rounded-md bg-[#0f1115] border border-white/10 flex items-center justify-center font-mono font-semibold text-zinc-300 flex-shrink-0">
+                      <div className="flex items-center gap-4 min-w-0">
+                        <span className="w-9 h-9 rounded-xl bg-[#0b0d11] border border-white/[0.08] flex items-center justify-center font-mono font-semibold text-zinc-300 flex-shrink-0">
                           Q{p.orderIndex}
                         </span>
                         <div className="min-w-0 space-y-1">
-                          <div className="flex items-center gap-2 flex-wrap">
+                          <div className="flex items-center gap-2.5 flex-wrap">
                             <span className="text-sm font-medium text-zinc-100 truncate">
                               {p.title}
                             </span>
                             <span
-                              className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${
+                              className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${
                                 DIFFICULTY_STYLES[p.difficulty] ||
-                                "bg-zinc-800 text-zinc-300 border-white/10"
+                                "bg-white/[0.05] text-zinc-300 border-white/10"
                               }`}
                             >
                               {p.difficulty}
                             </span>
-                            <span className="text-[11px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                            <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                               {p.points} pts
                             </span>
                             {p.solved && (
@@ -355,7 +355,7 @@ export default function ContestDetailPage({
                                 ? onPracticeProblem(p)
                                 : onSolveProblem(p, contest)
                             }
-                            className="px-3 py-1.5 rounded-md border border-white/10 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-medium flex-shrink-0"
+                            className="px-4 py-1.5 rounded-full border border-white/10 bg-white/[0.05] hover:bg-white/[0.1] text-zinc-200 font-medium flex-shrink-0 transition-colors"
                           >
                             Practice Solve
                           </button>
@@ -364,7 +364,7 @@ export default function ContestDetailPage({
                             type="button"
                             disabled={registering}
                             onClick={handleRegister}
-                            className="px-3 py-1.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 font-medium flex-shrink-0"
+                            className="px-4 py-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 font-medium flex-shrink-0 transition-colors"
                           >
                             Register to Solve
                           </button>
@@ -372,7 +372,7 @@ export default function ContestDetailPage({
                           <button
                             type="button"
                             onClick={() => onSolveProblem(p, contest)}
-                            className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-medium flex-shrink-0"
+                            className="px-4 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium flex-shrink-0 transition-colors"
                           >
                             {p.solved ? "View / Resubmit" : "Solve"}
                           </button>
@@ -394,44 +394,44 @@ export default function ContestDetailPage({
             )}
 
             {tab === "submissions" && !isAdmin && (
-              <div className="rounded-lg border border-white/10 bg-[#16181d] overflow-x-auto">
+              <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] overflow-x-auto">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="border-b border-white/10 text-[11px] uppercase tracking-wider text-zinc-500">
-                      <th className="py-3 px-4">Problem</th>
-                      <th className="py-3 px-4">Verdict</th>
-                      <th className="py-3 px-4">Language</th>
-                      <th className="py-3 px-4">Tests</th>
-                      <th className="py-3 px-4">Time</th>
-                      <th className="py-3 px-4">Submitted</th>
+                    <tr className="border-b border-white/[0.07] text-[11px] uppercase tracking-wider text-zinc-500">
+                      <th className="py-3.5 px-5">Problem</th>
+                      <th className="py-3.5 px-5">Verdict</th>
+                      <th className="py-3.5 px-5">Language</th>
+                      <th className="py-3.5 px-5">Tests</th>
+                      <th className="py-3.5 px-5">Time</th>
+                      <th className="py-3.5 px-5">Submitted</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/10">
+                  <tbody className="divide-y divide-white/[0.06]">
                     {mySubmissions.map((s) => {
                       const prob = problems.find((p) => p.id === s.problemId);
                       return (
                         <tr key={s.id} className="hover:bg-white/[0.02]">
-                          <td className="py-3 px-4 font-medium text-zinc-200">
+                          <td className="py-3.5 px-5 font-medium text-zinc-200">
                             {prob ? `Q${prob.orderIndex}. ${prob.title}` : s.problemId}
                           </td>
-                          <td className="py-3 px-4">
+                          <td className="py-3.5 px-5">
                             <span
-                              className={`text-[11px] px-2 py-0.5 rounded-full border ${
+                              className={`text-[11px] px-2.5 py-0.5 rounded-full border ${
                                 VERDICT_STYLE[s.verdict] ||
-                                "bg-zinc-800 text-zinc-300 border-white/10"
+                                "bg-white/[0.05] text-zinc-300 border-white/10"
                               }`}
                             >
                               {s.verdict}
                             </span>
                           </td>
-                          <td className="py-3 px-4 text-zinc-400 uppercase">{s.language}</td>
-                          <td className="py-3 px-4 text-zinc-400">
+                          <td className="py-3.5 px-5 text-zinc-400 uppercase">{s.language}</td>
+                          <td className="py-3.5 px-5 text-zinc-400">
                             {s.testsPassed}/{s.totalTests}
                           </td>
-                          <td className="py-3 px-4 font-mono text-zinc-400">
+                          <td className="py-3.5 px-5 font-mono text-zinc-400">
                             {s.executionTime} ms
                           </td>
-                          <td className="py-3 px-4 text-zinc-500">
+                          <td className="py-3.5 px-5 text-zinc-500">
                             {formatDateTime(s.submittedAt)}
                           </td>
                         </tr>

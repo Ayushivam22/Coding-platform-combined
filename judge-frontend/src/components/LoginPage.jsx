@@ -22,17 +22,22 @@ export default function LoginPage({ onLogin }) {
   };
 
   return (
-    <div className="w-screen h-screen bg-[#0f1115] text-zinc-200 flex items-center justify-center p-4">
-      <div className="w-full max-w-sm rounded-lg border border-white/10 bg-[#16181d] p-6 shadow-xl space-y-5">
-        <div className="flex items-center gap-2">
-          <div className="w-2.5 h-2.5 rounded-sm bg-emerald-400" />
-          <h1 className="text-base font-semibold text-zinc-100 tracking-tight">
-            ProjectX Judge
-          </h1>
+    <div className="w-screen h-screen bg-[#0b0d11] text-zinc-200 flex items-center justify-center p-4">
+      <div className="w-full max-w-sm rounded-2xl border border-white/[0.08] bg-[#13161c] p-7 shadow-2xl space-y-6">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2.5">
+            <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.5)]" />
+            <h1 className="text-lg font-semibold text-zinc-100 tracking-tight">
+              ProjectX Judge
+            </h1>
+          </div>
+          <p className="text-xs text-zinc-500">
+            Sign in to continue to the coding platform.
+          </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3.5">
-          <div className="space-y-1">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-1.5">
             <label className="text-xs text-zinc-400 block">Username</label>
             <input
               type="text"
@@ -40,11 +45,11 @@ export default function LoginPage({ onLogin }) {
               onChange={(e) => setUsername(e.target.value)}
               placeholder="user or admin"
               required
-              className="w-full px-3 py-2 text-xs rounded-md border border-white/10 bg-[#0f1115] text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500"
+              className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-white/10 bg-[#0b0d11] text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500/40"
             />
           </div>
 
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <label className="text-xs text-zinc-400 block">Password</label>
             <input
               type="password"
@@ -52,12 +57,12 @@ export default function LoginPage({ onLogin }) {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
               required
-              className="w-full px-3 py-2 text-xs rounded-md border border-white/10 bg-[#0f1115] text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500"
+              className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-white/10 bg-[#0b0d11] text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500/40"
             />
           </div>
 
           {error && (
-            <div className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-md px-3 py-2">
+            <div className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3.5 py-2.5">
               {error}
             </div>
           )}
@@ -65,21 +70,19 @@ export default function LoginPage({ onLogin }) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2 text-xs font-medium rounded-md bg-emerald-600 hover:bg-emerald-500 text-white transition-colors disabled:opacity-50"
+            className="w-full py-2.5 text-xs font-medium rounded-full bg-emerald-600 hover:bg-emerald-500 text-white transition-colors disabled:opacity-50"
           >
             {loading ? "Signing in..." : "Sign In"}
           </button>
         </form>
 
-        <div className="pt-3 border-t border-white/10 text-[11px] text-zinc-500 space-y-1">
-          <div>
-            User: <span className="text-zinc-300 font-mono">user</span> /{" "}
-            <span className="text-zinc-300 font-mono">user123</span>
-          </div>
-          <div>
-            Admin: <span className="text-zinc-300 font-mono">admin</span> /{" "}
-            <span className="text-zinc-300 font-mono">admin123</span>
-          </div>
+        <div className="pt-4 border-t border-white/[0.07] text-[11px] text-zinc-500 flex items-center justify-between">
+          <span>
+            User: <span className="text-zinc-300 font-mono">user / user123</span>
+          </span>
+          <span>
+            Admin: <span className="text-zinc-300 font-mono">admin / admin123</span>
+          </span>
         </div>
       </div>
     </div>

@@ -151,16 +151,16 @@ export default function UserDashboard({
     circumference - (solvedPct / 100) * circumference;
 
   return (
-    <div className="flex-1 overflow-y-auto bg-[#0f1115] text-zinc-200">
-      <main className="p-6 max-w-6xl w-full mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <div className="flex-1 overflow-y-auto bg-[#0b0d11] text-zinc-200">
+      <main className="w-full max-w-[1600px] mx-auto px-6 sm:px-8 lg:px-10 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left Column: Profile & Language Stats */}
           <div className="lg:col-span-4 space-y-5">
             {/* Profile Card */}
-            <div className="rounded-lg border border-white/10 bg-[#16181d] p-5 space-y-4">
+            <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] p-6 space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="w-12 h-12 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-lg font-semibold uppercase flex-shrink-0">
+                  <div className="w-12 h-12 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-lg font-semibold uppercase flex-shrink-0">
                     {(profileUser?.displayName || profileUser?.username)?.[0] || "U"}
                   </div>
                   <div className="min-w-0">
@@ -189,7 +189,7 @@ export default function UserDashboard({
                     setEditingProfile((v) => !v);
                     setProfileMsg("");
                   }}
-                  className="text-[11px] px-2 py-1 rounded border border-white/10 text-zinc-300 hover:bg-zinc-800 flex-shrink-0"
+                  className="text-[11px] px-3 py-1 rounded-full border border-white/10 text-zinc-300 hover:bg-white/[0.06] flex-shrink-0"
                 >
                   {editingProfile ? "Cancel" : "Edit"}
                 </button>
@@ -210,7 +210,7 @@ export default function UserDashboard({
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
                       placeholder="Your name"
-                      className="w-full px-2.5 py-1.5 rounded-md border border-white/10 bg-[#0f1115] text-zinc-100"
+                      className="w-full px-3 py-2 rounded-xl border border-white/10 bg-[#0b0d11] text-zinc-100"
                     />
                   </div>
                   <div className="space-y-1">
@@ -220,13 +220,13 @@ export default function UserDashboard({
                       value={bio}
                       onChange={(e) => setBio(e.target.value)}
                       placeholder="Short bio..."
-                      className="w-full px-2.5 py-1.5 rounded-md border border-white/10 bg-[#0f1115] text-zinc-100"
+                      className="w-full px-3 py-2 rounded-xl border border-white/10 bg-[#0b0d11] text-zinc-100"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={savingProfile}
-                    className="w-full py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-medium disabled:opacity-50"
+                    className="w-full py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium disabled:opacity-50"
                   >
                     {savingProfile ? "Saving..." : "Save Profile"}
                   </button>
@@ -237,20 +237,20 @@ export default function UserDashboard({
                 <div className="text-[11px] text-emerald-400">{profileMsg}</div>
               )}
 
-              <div className="grid grid-cols-3 gap-2 pt-3 border-t border-white/10 text-center">
-                <div className="p-2 rounded-md bg-[#0f1115] border border-white/5">
+              <div className="grid grid-cols-3 gap-2.5 pt-3 border-t border-white/[0.07] text-center">
+                <div className="p-2.5 rounded-xl bg-[#0b0d11] border border-white/[0.05]">
                   <div className="text-sm font-semibold text-emerald-400">
                     {problemsSolved}
                   </div>
                   <div className="text-[11px] text-zinc-500">Solved</div>
                 </div>
-                <div className="p-2 rounded-md bg-[#0f1115] border border-white/5">
+                <div className="p-2.5 rounded-xl bg-[#0b0d11] border border-white/[0.05]">
                   <div className="text-sm font-semibold text-zinc-100">
                     {totalSubmissions}
                   </div>
                   <div className="text-[11px] text-zinc-500">Submissions</div>
                 </div>
-                <div className="p-2 rounded-md bg-[#0f1115] border border-white/5">
+                <div className="p-2.5 rounded-xl bg-[#0b0d11] border border-white/[0.05]">
                   <div className="text-sm font-semibold text-zinc-100">
                     {acceptanceRate}%
                   </div>
@@ -260,7 +260,7 @@ export default function UserDashboard({
             </div>
 
             {/* Languages Breakdown */}
-            <div className="rounded-lg border border-white/10 bg-[#16181d] p-5 space-y-3.5">
+            <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] p-6 space-y-3.5">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
                 Languages Used
               </h2>
@@ -300,7 +300,7 @@ export default function UserDashboard({
           {/* Right Column: Solved Ring + Difficulty Bars + Recent Submissions */}
           <div className="lg:col-span-8 space-y-5">
             {/* Solved Progress Card */}
-            <div className="rounded-lg border border-white/10 bg-[#16181d] p-5">
+            <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] p-6">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-4">
                 Solved Problems
               </h2>
@@ -379,8 +379,8 @@ export default function UserDashboard({
             </div>
 
             {/* Recent Submissions Card */}
-            <div className="rounded-lg border border-white/10 bg-[#16181d] overflow-hidden">
-              <div className="px-5 py-3.5 border-b border-white/10 flex items-center justify-between">
+            <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] overflow-hidden">
+              <div className="px-6 py-4 border-b border-white/[0.07] flex items-center justify-between">
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
                   Recent Submissions
                 </h2>
@@ -430,7 +430,7 @@ export default function UserDashboard({
                       <button
                         type="button"
                         onClick={() => onOpenSubmission(sub)}
-                        className="px-2.5 py-1 rounded-md border border-white/10 text-zinc-300 hover:bg-zinc-800 transition-colors flex-shrink-0"
+                        className="px-3.5 py-1.5 rounded-full border border-white/10 text-zinc-300 hover:bg-white/[0.06] transition-colors flex-shrink-0"
                       >
                         Load Code
                       </button>

@@ -372,7 +372,7 @@ export default function App() {
 
   if (!authChecked) {
     return (
-      <div className="w-screen h-screen bg-[#0f1115] text-zinc-400 flex items-center justify-center text-xs">
+      <div className="w-screen h-screen bg-[#0b0d11] text-zinc-400 flex items-center justify-center text-xs">
         Loading...
       </div>
     );
@@ -497,7 +497,7 @@ export default function App() {
   );
 
   return (
-    <div className="flex flex-col w-screen h-screen bg-[#0f1115] overflow-hidden">
+    <div className="flex flex-col w-screen h-screen bg-[#0b0d11] overflow-hidden">
       <Header
         user={user}
         problem={problem}

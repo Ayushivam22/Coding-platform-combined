@@ -132,7 +132,7 @@ export default function AdminUsersPanel({
               setSelectedUserId(null);
               onClearInitialUser?.();
             }}
-            className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-white/10 bg-[#16181d] text-zinc-300 hover:bg-zinc-800"
+            className="inline-flex items-center gap-1.5 text-xs px-3.5 py-1.5 rounded-full border border-white/10 bg-[#13161c] text-zinc-300 hover:bg-white/[0.06] transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Back to All Users
@@ -140,19 +140,19 @@ export default function AdminUsersPanel({
         </div>
 
         {error && (
-          <div className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-md px-3.5 py-2">
+          <div className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-2xl px-4 py-3">
             {error}
           </div>
         )}
 
         {detailLoading ? (
-          <div className="rounded-lg border border-white/10 bg-[#16181d] p-8 text-center text-xs text-zinc-500">
+          <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] p-10 text-center text-xs text-zinc-500">
             Loading user details...
           </div>
         ) : u ? (
           <>
             {/* User Header */}
-            <div className="rounded-lg border border-white/10 bg-[#16181d] p-5 flex flex-wrap items-start justify-between gap-4">
+            <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] p-6 flex flex-wrap items-start justify-between gap-4">
               <div className="flex items-start gap-3.5">
                 <div className="w-11 h-11 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 flex items-center justify-center text-base font-semibold uppercase flex-shrink-0">
                   {u.username?.[0] || "U"}
@@ -181,36 +181,36 @@ export default function AdminUsersPanel({
             </div>
 
             {/* Stats */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="p-3.5 rounded-lg border border-white/10 bg-[#16181d]">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div className="p-4 rounded-2xl border border-white/[0.07] bg-[#13161c]">
                 <div className="text-[11px] text-zinc-500 uppercase tracking-wider">
                   Problems Solved
                 </div>
-                <div className="text-xl font-semibold text-emerald-400 mt-1">
+                <div className="text-2xl font-semibold text-emerald-400 mt-1.5">
                   {stats?.problemsSolved ?? 0}
                 </div>
               </div>
-              <div className="p-3.5 rounded-lg border border-white/10 bg-[#16181d]">
+              <div className="p-4 rounded-2xl border border-white/[0.07] bg-[#13161c]">
                 <div className="text-[11px] text-zinc-500 uppercase tracking-wider">
                   Practice Submissions
                 </div>
-                <div className="text-xl font-semibold text-zinc-100 mt-1">
+                <div className="text-2xl font-semibold text-zinc-100 mt-1.5">
                   {stats?.totalSubmissions ?? 0}
                 </div>
               </div>
-              <div className="p-3.5 rounded-lg border border-white/10 bg-[#16181d]">
+              <div className="p-4 rounded-2xl border border-white/[0.07] bg-[#13161c]">
                 <div className="text-[11px] text-zinc-500 uppercase tracking-wider">
                   Acceptance Rate
                 </div>
-                <div className="text-xl font-semibold text-zinc-100 mt-1">
+                <div className="text-2xl font-semibold text-zinc-100 mt-1.5">
                   {acceptanceRate}%
                 </div>
               </div>
-              <div className="p-3.5 rounded-lg border border-white/10 bg-[#16181d]">
+              <div className="p-4 rounded-2xl border border-white/[0.07] bg-[#13161c]">
                 <div className="text-[11px] text-zinc-500 uppercase tracking-wider">
                   Contests Joined
                 </div>
-                <div className="text-xl font-semibold text-amber-300 mt-1">
+                <div className="text-2xl font-semibold text-amber-300 mt-1.5">
                   {detail.contests?.length ?? 0}
                 </div>
               </div>
@@ -218,12 +218,12 @@ export default function AdminUsersPanel({
 
             {/* Languages */}
             {stats?.languages?.length > 0 && (
-              <div className="rounded-lg border border-white/10 bg-[#16181d] px-4 py-3 flex flex-wrap items-center gap-2 text-xs">
+              <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] px-5 py-3.5 flex flex-wrap items-center gap-2 text-xs">
                 <span className="text-zinc-500 mr-1">Languages used:</span>
                 {stats.languages.map((l) => (
                   <span
                     key={l.language}
-                    className="px-2.5 py-0.5 rounded-full border border-white/10 bg-[#0f1115] text-zinc-300"
+                    className="px-3 py-1 rounded-full border border-white/10 bg-[#0b0d11] text-zinc-300"
                   >
                     {l.language.toUpperCase()} ({l.count})
                   </span>
@@ -232,13 +232,13 @@ export default function AdminUsersPanel({
             )}
 
             {/* Activity Tabs */}
-            <div className="flex items-center gap-1.5 border-b border-white/10 pb-2 text-xs">
+            <div className="inline-flex items-center p-1 rounded-full bg-[#13161c] border border-white/[0.08] text-xs">
               <button
                 type="button"
                 onClick={() => setDetailTab("contests")}
-                className={`px-3 py-1.5 rounded-md font-medium transition-colors ${
+                className={`px-4 py-1.5 rounded-full font-medium transition-all ${
                   detailTab === "contests"
-                    ? "bg-zinc-800 text-zinc-100"
+                    ? "bg-white/[0.1] text-zinc-100"
                     : "text-zinc-400 hover:text-zinc-200"
                 }`}
               >
@@ -247,9 +247,9 @@ export default function AdminUsersPanel({
               <button
                 type="button"
                 onClick={() => setDetailTab("contestSubs")}
-                className={`px-3 py-1.5 rounded-md font-medium transition-colors ${
+                className={`px-4 py-1.5 rounded-full font-medium transition-all ${
                   detailTab === "contestSubs"
-                    ? "bg-zinc-800 text-zinc-100"
+                    ? "bg-white/[0.1] text-zinc-100"
                     : "text-zinc-400 hover:text-zinc-200"
                 }`}
               >
@@ -258,9 +258,9 @@ export default function AdminUsersPanel({
               <button
                 type="button"
                 onClick={() => setDetailTab("practiceSubs")}
-                className={`px-3 py-1.5 rounded-md font-medium transition-colors ${
+                className={`px-4 py-1.5 rounded-full font-medium transition-all ${
                   detailTab === "practiceSubs"
-                    ? "bg-zinc-800 text-zinc-100"
+                    ? "bg-white/[0.1] text-zinc-100"
                     : "text-zinc-400 hover:text-zinc-200"
                 }`}
               >
@@ -269,21 +269,21 @@ export default function AdminUsersPanel({
             </div>
 
             {detailTab === "contests" && (
-              <div className="rounded-lg border border-white/10 bg-[#16181d] divide-y divide-white/10">
+              <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] divide-y divide-white/[0.06]">
                 {detail.contests.length === 0 ? (
-                  <div className="p-6 text-center text-xs text-zinc-500">
+                  <div className="p-8 text-center text-xs text-zinc-500">
                     This user has not joined any contests yet.
                   </div>
                 ) : (
                   detail.contests.map((c) => (
                     <div
                       key={c.id}
-                      className="px-4 py-3 flex items-center justify-between gap-4 text-xs hover:bg-white/[0.02]"
+                      className="px-6 py-3.5 flex items-center justify-between gap-4 text-xs hover:bg-white/[0.02]"
                     >
                       <div className="space-y-1 min-w-0">
                         <div className="flex items-center gap-2">
                           <span className="font-medium text-zinc-100 truncate">{c.title}</span>
-                          <span className="text-[10px] px-2 py-0.5 rounded-full border border-white/10 bg-[#0f1115] text-zinc-400">
+                          <span className="text-[10px] px-2.5 py-0.5 rounded-full border border-white/10 bg-[#0b0d11] text-zinc-400">
                             {c.status === "LIVE" ? "ONGOING" : c.status}
                           </span>
                         </div>
@@ -296,7 +296,7 @@ export default function AdminUsersPanel({
                         <button
                           type="button"
                           onClick={() => onInspectContest(c.id)}
-                          className="px-3 py-1 rounded-md border border-white/10 text-zinc-200 hover:bg-zinc-800 flex-shrink-0"
+                          className="px-3.5 py-1.5 rounded-full border border-white/10 text-zinc-200 hover:bg-white/[0.06] flex-shrink-0 transition-colors"
                         >
                           View Leaderboard
                         </button>
@@ -308,7 +308,7 @@ export default function AdminUsersPanel({
             )}
 
             {detailTab === "contestSubs" && (
-              <div className="rounded-lg border border-white/10 bg-[#16181d] overflow-x-auto">
+              <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] overflow-x-auto">
                 {detail.contestSubmissions.length === 0 ? (
                   <div className="p-6 text-center text-xs text-zinc-500">
                     No contest submissions yet.
@@ -356,7 +356,7 @@ export default function AdminUsersPanel({
             )}
 
             {detailTab === "practiceSubs" && (
-              <div className="rounded-lg border border-white/10 bg-[#16181d] overflow-x-auto">
+              <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] overflow-x-auto">
                 {detail.recentSubmissions.length === 0 ? (
                   <div className="p-6 text-center text-xs text-zinc-500">
                     No practice submissions yet.
@@ -415,18 +415,18 @@ export default function AdminUsersPanel({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-2.5 flex-wrap">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search username or name..."
-              className="pl-8 pr-3 py-1.5 rounded-md border border-white/10 bg-[#16181d] text-xs text-zinc-200 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-500 w-60"
+              className="pl-9 pr-4 py-1.5 rounded-full border border-white/10 bg-[#13161c] text-xs text-zinc-200 placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500/40 w-64"
             />
           </div>
-          <div className="flex items-center p-0.5 rounded-md bg-[#16181d] border border-white/10 text-xs">
+          <div className="inline-flex items-center p-1 rounded-full bg-[#13161c] border border-white/[0.08] text-xs">
             {[
               { id: "ALL", label: `All (${users.length})` },
               { id: "user", label: `Users (${users.filter((u) => u.role === "user").length})` },
@@ -436,9 +436,9 @@ export default function AdminUsersPanel({
                 key={item.id}
                 type="button"
                 onClick={() => setRoleFilter(item.id)}
-                className={`px-2.5 py-1 rounded-[5px] font-medium transition-colors ${
+                className={`px-3 py-1 rounded-full font-medium transition-all ${
                   roleFilter === item.id
-                    ? "bg-zinc-800 text-zinc-100"
+                    ? "bg-white/[0.1] text-zinc-100"
                     : "text-zinc-400 hover:text-zinc-200"
                 }`}
               >
@@ -450,36 +450,36 @@ export default function AdminUsersPanel({
       </div>
 
       {error && (
-        <div className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-md px-3.5 py-2">
+        <div className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-2xl px-4 py-3">
           {error}
         </div>
       )}
 
-      <div className="rounded-lg border border-white/10 bg-[#16181d] overflow-x-auto">
+      <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] overflow-x-auto">
         {loading ? (
-          <div className="p-8 text-center text-xs text-zinc-500">Loading users...</div>
+          <div className="p-10 text-center text-xs text-zinc-500">Loading users...</div>
         ) : filteredUsers.length === 0 ? (
-          <div className="p-8 text-center text-xs text-zinc-500">No users match your filter.</div>
+          <div className="p-10 text-center text-xs text-zinc-500">No users match your filter.</div>
         ) : (
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-white/10 bg-[#121418] text-[11px] uppercase tracking-wider text-zinc-400">
-                <th className="py-3 px-4">User</th>
-                <th className="py-3 px-4">Role</th>
-                <th className="py-3 px-4">Solved</th>
-                <th className="py-3 px-4">Practice Submissions</th>
-                <th className="py-3 px-4">Contests</th>
-                <th className="py-3 px-4">Joined</th>
-                <th className="py-3 px-4">Last Active</th>
-                <th className="py-3 px-4 text-right">Details</th>
+              <tr className="border-b border-white/[0.07] bg-[#0f1217] text-[11px] uppercase tracking-wider text-zinc-400">
+                <th className="py-3.5 px-5">User</th>
+                <th className="py-3.5 px-5">Role</th>
+                <th className="py-3.5 px-5">Solved</th>
+                <th className="py-3.5 px-5">Practice Submissions</th>
+                <th className="py-3.5 px-5">Contests</th>
+                <th className="py-3.5 px-5">Joined</th>
+                <th className="py-3.5 px-5">Last Active</th>
+                <th className="py-3.5 px-5 text-right">Details</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/10">
+            <tbody className="divide-y divide-white/[0.06]">
               {filteredUsers.map((u) => (
                 <tr key={u.id} className="hover:bg-white/[0.02]">
-                  <td className="py-3 px-4">
+                  <td className="py-3.5 px-5">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-7 h-7 rounded-full bg-zinc-800 border border-white/10 flex items-center justify-center text-xs font-semibold text-zinc-300 uppercase">
+                      <div className="w-7 h-7 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center text-xs font-semibold text-zinc-300 uppercase">
                         {u.username?.[0] || <User className="w-3.5 h-3.5" />}
                       </div>
                       <div>
@@ -490,39 +490,39 @@ export default function AdminUsersPanel({
                       </div>
                     </div>
                   </td>
-                  <td className="py-3 px-4">
+                  <td className="py-3.5 px-5">
                     <span
-                      className={`text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full border ${
+                      className={`text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
                         u.role === "admin"
                           ? "bg-amber-500/10 text-amber-300 border-amber-500/25"
-                          : "bg-zinc-800 text-zinc-300 border-white/10"
+                          : "bg-white/[0.05] text-zinc-300 border-white/10"
                       }`}
                     >
                       {u.role}
                     </span>
                   </td>
-                  <td className="py-3 px-4">
+                  <td className="py-3.5 px-5">
                     <span className="inline-flex items-center gap-1 text-emerald-400 font-semibold">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       {u.problemsSolved}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-zinc-300">
+                  <td className="py-3.5 px-5 text-zinc-300">
                     {u.acceptedSubmissions} AC / {u.totalSubmissions} total
                   </td>
-                  <td className="py-3 px-4">
+                  <td className="py-3.5 px-5">
                     <span className="inline-flex items-center gap-1 text-zinc-300">
                       <Trophy className="w-3.5 h-3.5 text-amber-400" />
                       {u.contestsJoined} ({u.contestSubmissions} subs)
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-zinc-400">{formatDate(u.createdAt)}</td>
-                  <td className="py-3 px-4 text-zinc-500">{formatDateTime(u.lastActiveAt)}</td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="py-3.5 px-5 text-zinc-400">{formatDate(u.createdAt)}</td>
+                  <td className="py-3.5 px-5 text-zinc-500">{formatDateTime(u.lastActiveAt)}</td>
+                  <td className="py-3.5 px-5 text-right">
                     <button
                       type="button"
                       onClick={() => setSelectedUserId(u.id)}
-                      className="px-3 py-1 rounded-md border border-white/10 text-zinc-200 hover:bg-zinc-800 transition-colors"
+                      className="px-3.5 py-1.5 rounded-full border border-white/10 text-zinc-200 hover:bg-white/[0.06] transition-colors"
                     >
                       View Details
                     </button>

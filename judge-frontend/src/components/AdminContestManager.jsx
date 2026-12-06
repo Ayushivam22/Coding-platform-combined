@@ -369,7 +369,7 @@ export default function AdminContestManager({
               setInspectContestId(null);
               onClearInitialContest?.();
             }}
-            className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-white/10 bg-[#16181d] text-zinc-300 hover:bg-zinc-800"
+            className="inline-flex items-center gap-1.5 text-xs px-3.5 py-1.5 rounded-full border border-white/10 bg-[#13161c] text-zinc-300 hover:bg-white/[0.06] transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Back to Contests
@@ -378,7 +378,7 @@ export default function AdminContestManager({
           {c && (
             <div className="flex items-center gap-2">
               <span
-                className={`text-xs font-mono px-3 py-1 rounded-md border bg-[#16181d] ${
+                className={`text-xs font-mono px-4 py-1.5 rounded-full border bg-[#13161c] ${
                   c.status === "LIVE"
                     ? "border-emerald-500/30 text-emerald-400"
                     : c.status === "UPCOMING"
@@ -391,7 +391,7 @@ export default function AdminContestManager({
               <button
                 type="button"
                 onClick={() => startEdit(c)}
-                className="text-xs px-3 py-1.5 rounded-md border border-white/10 bg-[#16181d] text-zinc-200 hover:bg-zinc-800"
+                className="text-xs px-4 py-1.5 rounded-full border border-white/10 bg-[#13161c] text-zinc-200 hover:bg-white/[0.06] transition-colors"
               >
                 Edit Contest
               </button>
@@ -400,23 +400,23 @@ export default function AdminContestManager({
         </div>
 
         {error && (
-          <div className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-md px-3.5 py-2">
+          <div className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-2xl px-4 py-3">
             {error}
           </div>
         )}
 
         {inspectLoading ? (
-          <div className="rounded-lg border border-white/10 bg-[#16181d] p-10 text-center text-xs text-zinc-500">
+          <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] p-12 text-center text-xs text-zinc-500">
             Loading contest standings...
           </div>
         ) : c ? (
           <>
-            <div className="rounded-lg border border-white/10 bg-[#16181d] p-5 space-y-1.5">
+            <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] p-6 space-y-2">
               <div className="flex items-center gap-2.5 flex-wrap">
                 <Trophy className="w-4 h-4 text-amber-400" />
-                <h2 className="text-base font-semibold text-zinc-100">{c.title}</h2>
+                <h2 className="text-lg font-semibold text-zinc-100">{c.title}</h2>
                 <span
-                  className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                  className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full border ${
                     STATUS_BADGE[c.status] || STATUS_BADGE.ENDED
                   }`}
                 >
@@ -439,13 +439,13 @@ export default function AdminContestManager({
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 border-b border-white/10 pb-2 text-xs">
+            <div className="inline-flex items-center p-1 rounded-full bg-[#13161c] border border-white/[0.08] text-xs">
               <button
                 type="button"
                 onClick={() => setInspectTab("leaderboard")}
-                className={`px-3 py-1.5 rounded-md font-medium transition-colors ${
+                className={`px-4 py-1.5 rounded-full font-medium transition-all ${
                   inspectTab === "leaderboard"
-                    ? "bg-zinc-800 text-zinc-100"
+                    ? "bg-white/[0.1] text-zinc-100"
                     : "text-zinc-400 hover:text-zinc-200"
                 }`}
               >
@@ -454,9 +454,9 @@ export default function AdminContestManager({
               <button
                 type="button"
                 onClick={() => setInspectTab("problems")}
-                className={`px-3 py-1.5 rounded-md font-medium transition-colors ${
+                className={`px-4 py-1.5 rounded-full font-medium transition-all ${
                   inspectTab === "problems"
-                    ? "bg-zinc-800 text-zinc-100"
+                    ? "bg-white/[0.1] text-zinc-100"
                     : "text-zinc-400 hover:text-zinc-200"
                 }`}
               >
@@ -465,9 +465,9 @@ export default function AdminContestManager({
               <button
                 type="button"
                 onClick={() => setInspectTab("submissions")}
-                className={`px-3 py-1.5 rounded-md font-medium transition-colors ${
+                className={`px-4 py-1.5 rounded-full font-medium transition-all ${
                   inspectTab === "submissions"
-                    ? "bg-zinc-800 text-zinc-100"
+                    ? "bg-white/[0.1] text-zinc-100"
                     : "text-zinc-400 hover:text-zinc-200"
                 }`}
               >
@@ -485,7 +485,7 @@ export default function AdminContestManager({
             )}
 
             {inspectTab === "problems" && (
-              <div className="rounded-lg border border-white/10 bg-[#16181d] divide-y divide-white/10">
+              <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] divide-y divide-white/[0.06] overflow-hidden">
                 {probs.map((p) => (
                   <div
                     key={p.id}
@@ -521,7 +521,7 @@ export default function AdminContestManager({
             )}
 
             {inspectTab === "submissions" && (
-              <div className="rounded-lg border border-white/10 bg-[#16181d] overflow-x-auto">
+              <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] overflow-x-auto">
                 {inspectSubmissions.length === 0 ? (
                   <div className="p-8 text-center text-xs text-zinc-500">
                     No submissions recorded in this contest yet.
@@ -612,8 +612,8 @@ export default function AdminContestManager({
     <div className="space-y-5">
       {/* Header controls */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center p-0.5 rounded-md bg-[#16181d] border border-white/10 text-xs">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex items-center p-1 rounded-full bg-[#13161c] border border-white/[0.08] text-xs">
             {[
               { id: "ALL", label: `All (${counts.ALL})` },
               { id: "LIVE", label: `Ongoing (${counts.LIVE})` },
@@ -624,9 +624,9 @@ export default function AdminContestManager({
                 key={item.id}
                 type="button"
                 onClick={() => setStatusFilter(item.id)}
-                className={`px-2.5 py-1 rounded-[5px] font-medium transition-colors ${
+                className={`px-3.5 py-1.5 rounded-full font-medium transition-all ${
                   statusFilter === item.id
-                    ? "bg-zinc-800 text-zinc-100"
+                    ? "bg-white/[0.1] text-zinc-100"
                     : "text-zinc-400 hover:text-zinc-200"
                 }`}
               >
@@ -635,7 +635,7 @@ export default function AdminContestManager({
             ))}
           </div>
 
-          <label className="inline-flex items-center gap-1.5 text-xs text-zinc-300 px-2.5 py-1.5 rounded-md border border-white/10 bg-[#16181d] cursor-pointer">
+          <label className="inline-flex items-center gap-2 text-xs text-zinc-300 px-3.5 py-2 rounded-full border border-white/[0.08] bg-[#13161c] cursor-pointer">
             <input
               type="checkbox"
               checked={onlyMine}
@@ -648,19 +648,19 @@ export default function AdminContestManager({
         <button
           type="button"
           onClick={startNew}
-          className="text-xs font-medium px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white"
+          className="text-xs font-medium px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white transition-colors"
         >
           + New Contest
         </button>
       </div>
 
       {statusMsg && (
-        <div className="text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-md px-3.5 py-2">
+        <div className="text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl px-4 py-3">
           {statusMsg}
         </div>
       )}
       {error && !formOpen && (
-        <div className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-md px-3.5 py-2">
+        <div className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-2xl px-4 py-3">
           {error}
         </div>
       )}
@@ -669,23 +669,23 @@ export default function AdminContestManager({
       {formOpen && (
         <form
           onSubmit={handleSave}
-          className="rounded-lg border border-white/10 bg-[#16181d] p-5 space-y-4 text-xs"
+          className="rounded-2xl border border-white/[0.08] bg-[#13161c] p-6 space-y-5 text-xs"
         >
-          <div className="flex items-center justify-between border-b border-white/10 pb-3">
+          <div className="flex items-center justify-between border-b border-white/[0.07] pb-4">
             <h2 className="text-sm font-semibold text-zinc-100">
               {editingId ? "Edit Contest" : "Create New Contest"}
             </h2>
             <button
               type="button"
               onClick={() => setFormOpen(false)}
-              className="px-2.5 py-1 rounded border border-white/10 text-zinc-400 hover:text-zinc-200"
+              className="px-3.5 py-1.5 rounded-full border border-white/10 text-zinc-400 hover:text-zinc-200"
             >
               Cancel
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
               <label className="text-zinc-400 block">Contest Title</label>
               <input
                 type="text"
@@ -693,50 +693,50 @@ export default function AdminContestManager({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Weekly Contest 1"
-                className="w-full px-3 py-1.5 rounded-md border border-white/10 bg-[#0f1115] text-zinc-100"
+                className="w-full px-3.5 py-2 rounded-xl border border-white/10 bg-[#0b0d11] text-zinc-100 focus:outline-none focus:border-emerald-500/40"
               />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <label className="text-zinc-400 block">Description</label>
               <input
                 type="text"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="4 algorithmic challenges in 90 minutes"
-                className="w-full px-3 py-1.5 rounded-md border border-white/10 bg-[#0f1115] text-zinc-100"
+                className="w-full px-3.5 py-2 rounded-xl border border-white/10 bg-[#0b0d11] text-zinc-100 focus:outline-none focus:border-emerald-500/40"
               />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <label className="text-zinc-400 block">Start Time</label>
               <input
                 type="datetime-local"
                 required
                 value={startTime}
                 onChange={(e) => setStartTime(e.target.value)}
-                className="w-full px-3 py-1.5 rounded-md border border-white/10 bg-[#0f1115] text-zinc-100"
+                className="w-full px-3.5 py-2 rounded-xl border border-white/10 bg-[#0b0d11] text-zinc-100 focus:outline-none focus:border-emerald-500/40"
               />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <label className="text-zinc-400 block">End Time</label>
               <input
                 type="datetime-local"
                 required
                 value={endTime}
                 onChange={(e) => setEndTime(e.target.value)}
-                className="w-full px-3 py-1.5 rounded-md border border-white/10 bg-[#0f1115] text-zinc-100"
+                className="w-full px-3.5 py-2 rounded-xl border border-white/10 bg-[#0b0d11] text-zinc-100 focus:outline-none focus:border-emerald-500/40"
               />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <label className="text-zinc-400 block">Time Penalty per Wrong Submission (min)</label>
               <input
                 type="number"
                 min={0}
                 value={wrongPenaltyMinutes}
                 onChange={(e) => setWrongPenaltyMinutes(e.target.value)}
-                className="w-full px-3 py-1.5 rounded-md border border-white/10 bg-[#0f1115] text-zinc-100"
+                className="w-full px-3.5 py-2 rounded-xl border border-white/10 bg-[#0b0d11] text-zinc-100 focus:outline-none focus:border-emerald-500/40"
               />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <label className="text-zinc-400 block">Point Deduction per Wrong Submission</label>
               <input
                 type="number"
@@ -744,7 +744,7 @@ export default function AdminContestManager({
                 step="0.25"
                 value={wrongPointDeduction}
                 onChange={(e) => setWrongPointDeduction(e.target.value)}
-                className="w-full px-3 py-1.5 rounded-md border border-white/10 bg-[#0f1115] text-zinc-100"
+                className="w-full px-3.5 py-2 rounded-xl border border-white/10 bg-[#0b0d11] text-zinc-100 focus:outline-none focus:border-emerald-500/40"
               />
             </div>
           </div>
@@ -755,16 +755,16 @@ export default function AdminContestManager({
               <label className="text-zinc-400 block">
                 Contest Lineup ({selectedProblems.length} selected)
               </label>
-              <div className="rounded-md border border-white/10 bg-[#0f1115] divide-y divide-white/10">
+              <div className="rounded-xl border border-white/[0.08] bg-[#0b0d11] divide-y divide-white/[0.06]">
                 {selectedProblems.map((item, idx) => {
                   const prob = problems.find((p) => p.id === item.problemId);
                   return (
                     <div
                       key={item.problemId}
-                      className="px-3 py-2 flex items-center justify-between gap-3"
+                      className="px-4 py-2.5 flex items-center justify-between gap-3"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200">
+                        <span className="font-mono text-[11px] px-2 py-0.5 rounded-full bg-white/[0.08] text-zinc-200">
                           Q{idx + 1}
                         </span>
                         <span className="text-zinc-100 truncate">
@@ -781,13 +781,13 @@ export default function AdminContestManager({
                           min={1}
                           value={item.points}
                           onChange={(e) => updateProblemPoints(item.problemId, e.target.value)}
-                          className="w-16 px-2 py-0.5 rounded border border-white/10 bg-[#16181d] text-zinc-100"
+                          className="w-16 px-2.5 py-1 rounded-full border border-white/10 bg-[#13161c] text-zinc-100 text-center"
                         />
                         <button
                           type="button"
                           disabled={idx === 0}
                           onClick={() => moveProblem(idx, -1)}
-                          className="p-1 rounded border border-white/10 text-zinc-400 hover:text-zinc-200 disabled:opacity-30"
+                          className="p-1.5 rounded-full border border-white/10 text-zinc-400 hover:text-zinc-200 disabled:opacity-30"
                           title="Move up"
                         >
                           <ChevronUp className="w-3 h-3" />
@@ -796,7 +796,7 @@ export default function AdminContestManager({
                           type="button"
                           disabled={idx === selectedProblems.length - 1}
                           onClick={() => moveProblem(idx, 1)}
-                          className="p-1 rounded border border-white/10 text-zinc-400 hover:text-zinc-200 disabled:opacity-30"
+                          className="p-1.5 rounded-full border border-white/10 text-zinc-400 hover:text-zinc-200 disabled:opacity-30"
                           title="Move down"
                         >
                           <ChevronDown className="w-3 h-3" />
@@ -804,7 +804,7 @@ export default function AdminContestManager({
                         <button
                           type="button"
                           onClick={() => toggleProblem(item.problemId)}
-                          className="px-2 py-0.5 rounded text-rose-400 hover:bg-rose-500/10"
+                          className="px-2.5 py-1 rounded-full text-rose-400 hover:bg-rose-500/10"
                         >
                           Remove
                         </button>
@@ -821,23 +821,23 @@ export default function AdminContestManager({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label className="text-zinc-400">Add Problems from Problem Bank</label>
               <div className="relative">
-                <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={problemSearch}
                   onChange={(e) => setProblemSearch(e.target.value)}
                   placeholder="Search problems..."
-                  className="pl-8 pr-3 py-1 rounded border border-white/10 bg-[#0f1115] text-zinc-200 w-56"
+                  className="pl-9 pr-4 py-1.5 rounded-full border border-white/10 bg-[#0b0d11] text-zinc-200 w-60 focus:outline-none focus:border-emerald-500/40"
                 />
               </div>
             </div>
-            <div className="max-h-52 overflow-y-auto rounded-md border border-white/10 bg-[#0f1115] divide-y divide-white/10">
+            <div className="max-h-52 overflow-y-auto rounded-xl border border-white/[0.08] bg-[#0b0d11] divide-y divide-white/[0.06]">
               {filteredBank.map((p) => {
                 const picked = selectedProblems.some((s) => s.problemId === p.id);
                 return (
                   <label
                     key={p.id}
-                    className="px-3 py-2 flex items-center justify-between gap-3 cursor-pointer hover:bg-white/[0.02]"
+                    className="px-4 py-2.5 flex items-center justify-between gap-3 cursor-pointer hover:bg-white/[0.02]"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <input
@@ -858,23 +858,23 @@ export default function AdminContestManager({
           </div>
 
           {error && (
-            <div className="text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded px-3 py-2">
+            <div className="text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3.5 py-2.5">
               {error}
             </div>
           )}
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-white/10">
+          <div className="flex justify-end gap-2 pt-3 border-t border-white/[0.07]">
             <button
               type="button"
               onClick={() => setFormOpen(false)}
-              className="px-3.5 py-1.5 rounded-md border border-white/10 text-zinc-300 hover:bg-zinc-800"
+              className="px-4 py-1.5 rounded-full border border-white/10 text-zinc-300 hover:bg-white/[0.06]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-medium disabled:opacity-50"
+              className="px-5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium disabled:opacity-50"
             >
               {saving ? "Saving..." : editingId ? "Update Contest" : "Create Contest"}
             </button>
@@ -883,8 +883,8 @@ export default function AdminContestManager({
       )}
 
       {/* Contests List */}
-      <div className="rounded-lg border border-white/10 bg-[#16181d] overflow-hidden">
-        <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-zinc-400">
+      <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] overflow-hidden">
+        <div className="px-6 py-4 border-b border-white/[0.07] flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-zinc-400">
           <span>
             {statusFilter === "ALL"
               ? "All Contests"
@@ -897,32 +897,32 @@ export default function AdminContestManager({
           </span>
         </div>
         {loading ? (
-          <div className="p-6 text-center text-xs text-zinc-500">Loading contests...</div>
+          <div className="p-8 text-center text-xs text-zinc-500">Loading contests...</div>
         ) : visibleContests.length === 0 ? (
-          <div className="p-8 text-center text-xs text-zinc-500">
+          <div className="p-10 text-center text-xs text-zinc-500">
             No contests found in this view. Click &quot;+ New Contest&quot; to create one.
           </div>
         ) : (
-          <div className="divide-y divide-white/10">
+          <div className="divide-y divide-white/[0.06]">
             {visibleContests.map((c) => (
               <div
                 key={c.id}
-                className="px-4 py-3.5 flex flex-wrap items-center justify-between gap-4 hover:bg-white/[0.02] text-xs"
+                className="px-6 py-4 flex flex-wrap items-center justify-between gap-4 hover:bg-white/[0.02] text-xs transition-colors"
               >
                 <div className="min-w-0 space-y-1 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
+                  <div className="flex items-center gap-2.5 flex-wrap">
                     <span className="text-sm font-medium text-zinc-100 truncate">
                       {c.title}
                     </span>
                     <span
-                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                      className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full border ${
                         STATUS_BADGE[c.status] || STATUS_BADGE.ENDED
                       }`}
                     >
                       {c.status === "LIVE" ? "ONGOING" : c.status}
                     </span>
                     {c.isCreatedByMe && (
-                      <span className="text-[10px] px-2 py-0.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 text-emerald-300">
+                      <span className="text-[10px] px-2.5 py-0.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 text-emerald-300">
                         Created by you
                       </span>
                     )}
@@ -952,7 +952,7 @@ export default function AdminContestManager({
                       setInspectContestId(c.id);
                       setInspectTab("leaderboard");
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-medium"
+                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium transition-colors"
                   >
                     <Eye className="w-3.5 h-3.5" />
                     Leaderboard &amp; Details
@@ -960,14 +960,14 @@ export default function AdminContestManager({
                   <button
                     type="button"
                     onClick={() => startEdit(c)}
-                    className="px-3 py-1 rounded-md border border-white/10 text-zinc-200 hover:bg-zinc-800"
+                    className="px-3.5 py-1.5 rounded-full border border-white/10 text-zinc-200 hover:bg-white/[0.06] transition-colors"
                   >
                     Edit
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDelete(c)}
-                    className="px-3 py-1 rounded-md border border-rose-500/20 text-rose-400 hover:bg-rose-500/10"
+                    className="px-3.5 py-1.5 rounded-full border border-rose-500/20 text-rose-400 hover:bg-rose-500/10 transition-colors"
                   >
                     Delete
                   </button>

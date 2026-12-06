@@ -142,34 +142,33 @@ export default function ProblemsPage({
   const paginatedProblems = filteredProblems.slice(startIdx, startIdx + PAGE_SIZE);
 
   return (
-    <div className="flex-1 overflow-y-auto bg-[#0f1115] text-zinc-200">
-      {/* Main Content */}
-      <main className="p-6 max-w-6xl w-full mx-auto space-y-5">
-        {/* Overview Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-white/10 bg-[#16181d] px-5 py-4">
+    <div className="flex-1 overflow-y-auto bg-[#0b0d11] text-zinc-200">
+      <main className="w-full max-w-[1600px] mx-auto px-6 sm:px-8 lg:px-10 py-8 space-y-6">
+        {/* Clean Editorial Header */}
+        <div className="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-white/[0.06]">
           <div>
-            <h1 className="text-base font-semibold text-zinc-100">
+            <h1 className="text-2xl font-semibold tracking-tight text-zinc-100">
               Problem Set
             </h1>
-            <p className="text-xs text-zinc-400 mt-0.5">
+            <p className="text-xs text-zinc-400 mt-1">
               Choose a problem to open the coding IDE and submit your solution.
             </p>
           </div>
-          <div className="flex items-center gap-3 text-xs">
-            <div className="px-3 py-1.5 rounded-md bg-[#0f1115] border border-white/10">
+          <div className="flex items-center gap-2.5 text-xs">
+            <div className="px-3.5 py-1.5 rounded-full bg-[#13161c] border border-white/[0.08]">
               <span className="text-emerald-400 font-semibold">
                 {solvedIds.size}
               </span>
               <span className="text-zinc-500"> / {problems.length} Solved</span>
             </div>
-            <div className="hidden sm:flex items-center gap-2 text-[11px]">
-              <span className="px-2 py-1 rounded border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
+            <div className="hidden sm:flex items-center gap-1.5 text-[11px]">
+              <span className="px-2.5 py-1 rounded-full border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
                 Easy {easyCount}
               </span>
-              <span className="px-2 py-1 rounded border border-amber-500/20 bg-amber-500/10 text-amber-400">
+              <span className="px-2.5 py-1 rounded-full border border-amber-500/20 bg-amber-500/10 text-amber-400">
                 Medium {medCount}
               </span>
-              <span className="px-2 py-1 rounded border border-rose-500/20 bg-rose-500/10 text-rose-400">
+              <span className="px-2.5 py-1 rounded-full border border-rose-500/20 bg-rose-500/10 text-rose-400">
                 Hard {hardCount}
               </span>
             </div>
@@ -183,19 +182,20 @@ export default function ProblemsPage({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search problems by title, topic, or description..."
-            className="flex-1 min-w-[220px] px-3 py-1.5 text-xs rounded-md border border-white/10 bg-[#16181d] text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-500"
+            className="flex-1 min-w-[240px] px-4 py-2 text-xs rounded-full border border-white/10 bg-[#13161c] text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500/40"
           />
 
-          <div className="flex items-center p-0.5 rounded-md bg-[#16181d] border border-white/10 text-xs">
+          <div className="flex items-center p-1 rounded-full bg-[#13161c] border border-white/[0.08] text-xs">
             {["ALL", "Easy", "Medium", "Hard"].map((d) => (
               <button
                 key={d}
                 type="button"
                 onClick={() => setDifficultyFilter(d)}
-                className={`px-2.5 py-1 rounded-[5px] transition-colors ${difficultyFilter === d
-                  ? "bg-zinc-800 text-zinc-100 font-medium"
-                  : "text-zinc-400 hover:text-zinc-200"
-                  }`}
+                className={`px-3 py-1 rounded-full transition-all ${
+                  difficultyFilter === d
+                    ? "bg-white/[0.1] text-zinc-100 font-medium"
+                    : "text-zinc-400 hover:text-zinc-200"
+                }`}
               >
                 {d === "ALL" ? "All" : d}
               </button>
@@ -205,7 +205,7 @@ export default function ProblemsPage({
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="text-xs px-2.5 py-1.5 rounded-md border border-white/10 bg-[#16181d] text-zinc-200 focus:outline-none focus:border-zinc-500"
+            className="text-xs px-3.5 py-2 rounded-full border border-white/10 bg-[#13161c] text-zinc-200 focus:outline-none focus:border-emerald-500/40"
           >
             {categories.map((c) => (
               <option key={c} value={c}>
@@ -217,7 +217,7 @@ export default function ProblemsPage({
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="text-xs px-2.5 py-1.5 rounded-md border border-white/10 bg-[#16181d] text-zinc-200 focus:outline-none focus:border-zinc-500"
+            className="text-xs px-3.5 py-2 rounded-full border border-white/10 bg-[#13161c] text-zinc-200 focus:outline-none focus:border-emerald-500/40"
           >
             <option value="ALL">All Status</option>
             <option value="SOLVED">Solved</option>
@@ -227,7 +227,7 @@ export default function ProblemsPage({
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="text-xs px-2.5 py-1.5 rounded-md border border-white/10 bg-[#16181d] text-zinc-200 focus:outline-none focus:border-zinc-500"
+            className="text-xs px-3.5 py-2 rounded-full border border-white/10 bg-[#13161c] text-zinc-200 focus:outline-none focus:border-emerald-500/40"
           >
             <option value="default">Sort: Default</option>
             <option value="title-asc">Title (A → Z)</option>
@@ -239,8 +239,8 @@ export default function ProblemsPage({
         </div>
 
         {/* Problems Table */}
-        <div className="rounded-lg border border-white/10 bg-[#16181d] overflow-hidden">
-          <div className="grid grid-cols-12 gap-3 px-4 py-2.5 border-b border-white/10 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+        <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] overflow-hidden">
+          <div className="grid grid-cols-12 gap-3 px-6 py-3.5 border-b border-white/[0.07] bg-[#0f1217] text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
             <div className="col-span-1">Status</div>
             <div className="col-span-5">Problem</div>
             <div className="col-span-3">Category</div>
@@ -249,16 +249,16 @@ export default function ProblemsPage({
           </div>
 
           {paginatedProblems.length === 0 ? (
-            <div className="p-10 text-center text-xs text-zinc-500">
+            <div className="p-12 text-center text-xs text-zinc-500">
               No problems match your filters.
             </div>
           ) : (
-            <div className="divide-y divide-white/10">
+            <div className="divide-y divide-white/[0.06]">
               {paginatedProblems.map((p) => (
                 <div
                   key={p.id}
                   onClick={() => onSelectProblem(p)}
-                  className="grid grid-cols-12 gap-3 items-center px-4 py-3 text-xs hover:bg-white/[0.03] cursor-pointer transition-colors"
+                  className="grid grid-cols-12 gap-3 items-center px-6 py-3.5 text-xs hover:bg-white/[0.025] cursor-pointer transition-colors"
                 >
                   <div className="col-span-1 flex items-center">
                     {p.solved ? (
@@ -285,16 +285,17 @@ export default function ProblemsPage({
                   </div>
 
                   <div className="col-span-3">
-                    <span className="text-[11px] px-2 py-0.5 rounded bg-[#0f1115] border border-white/10 text-zinc-300">
+                    <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#0b0d11] border border-white/[0.08] text-zinc-300">
                       {p.category}
                     </span>
                   </div>
 
                   <div className="col-span-2">
                     <span
-                      className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${DIFFICULTY_STYLES[p.difficulty] ||
-                        "bg-zinc-800 text-zinc-300 border-white/10"
-                        }`}
+                      className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${
+                        DIFFICULTY_STYLES[p.difficulty] ||
+                        "bg-white/[0.05] text-zinc-300 border-white/10"
+                      }`}
                     >
                       {p.difficulty}
                     </span>
@@ -307,7 +308,7 @@ export default function ProblemsPage({
                         e.stopPropagation();
                         onSelectProblem(p);
                       }}
-                      className="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-medium transition-colors"
+                      className="px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium transition-colors"
                     >
                       Solve
                     </button>
@@ -318,7 +319,7 @@ export default function ProblemsPage({
           )}
 
           {filteredProblems.length > 0 && (
-            <div className="px-4 py-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-400">
+            <div className="px-6 py-3.5 border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-400">
               <div>
                 Showing{" "}
                 <span className="text-zinc-100 font-medium">{startIdx + 1}</span>
@@ -333,12 +334,12 @@ export default function ProblemsPage({
                 problems
               </div>
 
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   disabled={currentPage <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="px-2.5 py-1 rounded-md border border-white/10 text-zinc-300 hover:bg-zinc-800 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                  className="px-3.5 py-1.5 rounded-full border border-white/10 text-zinc-300 hover:bg-white/[0.06] disabled:opacity-40 disabled:pointer-events-none transition-colors"
                 >
                   Prev
                 </button>
@@ -347,10 +348,11 @@ export default function ProblemsPage({
                     key={num}
                     type="button"
                     onClick={() => setPage(num)}
-                    className={`px-2.5 py-1 rounded-md border transition-colors ${num === currentPage
-                      ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-400 font-medium"
-                      : "border-white/10 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800"
-                      }`}
+                    className={`w-8 h-8 rounded-full border text-xs transition-colors ${
+                      num === currentPage
+                        ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-400 font-medium"
+                        : "border-white/10 text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.06]"
+                    }`}
                   >
                     {num}
                   </button>
@@ -359,7 +361,7 @@ export default function ProblemsPage({
                   type="button"
                   disabled={currentPage >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="px-2.5 py-1 rounded-md border border-white/10 text-zinc-300 hover:bg-zinc-800 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                  className="px-3.5 py-1.5 rounded-full border border-white/10 text-zinc-300 hover:bg-white/[0.06] disabled:opacity-40 disabled:pointer-events-none transition-colors"
                 >
                   Next
                 </button>
