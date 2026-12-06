@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Dropdown from "./Dropdown";
 
 const VERDICT_BADGE = {
   ACCEPTED: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
@@ -63,34 +64,34 @@ export default function SubmissionsPage({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 text-xs">
-            <select
+            <Dropdown
               value={verdictFilter}
-              onChange={(e) => setVerdictFilter(e.target.value)}
-              className="px-3.5 py-1.5 rounded-full border border-white/10 bg-[#13161c] text-zinc-200 focus:outline-none focus:border-emerald-500/40"
-            >
-              <option value="ALL">All Verdicts</option>
-              <option value="ACCEPTED">Accepted</option>
-              <option value="WRONG_ANSWER">Wrong Answer</option>
-              <option value="COMPILE_ERROR">Compile Error</option>
-              <option value="RUNTIME_ERROR">Runtime Error</option>
-              <option value="TIME_LIMIT_EXCEEDED">Time Limit Exceeded</option>
-            </select>
+              onChange={setVerdictFilter}
+              options={[
+                { value: "ALL", label: "All Verdicts" },
+                { value: "ACCEPTED", label: "Accepted" },
+                { value: "WRONG_ANSWER", label: "Wrong Answer" },
+                { value: "COMPILE_ERROR", label: "Compile Error" },
+                { value: "RUNTIME_ERROR", label: "Runtime Error" },
+                { value: "TIME_LIMIT_EXCEEDED", label: "Time Limit Exceeded" },
+              ]}
+            />
 
-            <select
+            <Dropdown
               value={languageFilter}
-              onChange={(e) => setLanguageFilter(e.target.value)}
-              className="px-3.5 py-1.5 rounded-full border border-white/10 bg-[#13161c] text-zinc-200 focus:outline-none focus:border-emerald-500/40"
-            >
-              <option value="ALL">All Languages</option>
-              <option value="cpp">C++</option>
-              <option value="c">C</option>
-              <option value="python">Python</option>
-            </select>
+              onChange={setLanguageFilter}
+              options={[
+                { value: "ALL", label: "All Languages" },
+                { value: "cpp", label: "C++" },
+                { value: "c", label: "C" },
+                { value: "python", label: "Python" },
+              ]}
+            />
 
             <button
               type="button"
               onClick={onBack}
-              className="text-xs px-3.5 py-1.5 rounded-full border border-white/10 text-zinc-300 hover:bg-white/[0.05] transition-colors"
+              className="text-xs px-3.5 py-2 rounded-full border border-white/10 text-zinc-300 hover:bg-white/[0.05] transition-colors"
             >
               ← Back to Problems
             </button>

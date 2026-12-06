@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import Dropdown from "./Dropdown";
 
 const PAGE_SIZE = 10;
 const DIFFICULTY_ORDER = { Easy: 1, Medium: 2, Hard: 3 };
@@ -202,40 +203,38 @@ export default function ProblemsPage({
             ))}
           </div>
 
-          <select
+          <Dropdown
             value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            className="text-xs px-3.5 py-2 rounded-full border border-white/10 bg-[#13161c] text-zinc-200 focus:outline-none focus:border-emerald-500/40"
-          >
-            {categories.map((c) => (
-              <option key={c} value={c}>
-                {c === "ALL" ? "All Categories" : c}
-              </option>
-            ))}
-          </select>
+            onChange={setCategoryFilter}
+            options={categories.map((c) => ({
+              value: c,
+              label: c === "ALL" ? "All Categories" : c,
+            }))}
+          />
 
-          <select
+          <Dropdown
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="text-xs px-3.5 py-2 rounded-full border border-white/10 bg-[#13161c] text-zinc-200 focus:outline-none focus:border-emerald-500/40"
-          >
-            <option value="ALL">All Status</option>
-            <option value="SOLVED">Solved</option>
-            <option value="UNSOLVED">Unsolved</option>
-          </select>
+            onChange={setStatusFilter}
+            options={[
+              { value: "ALL", label: "All Status" },
+              { value: "SOLVED", label: "Solved" },
+              { value: "UNSOLVED", label: "Unsolved" },
+            ]}
+          />
 
-          <select
+          <Dropdown
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-            className="text-xs px-3.5 py-2 rounded-full border border-white/10 bg-[#13161c] text-zinc-200 focus:outline-none focus:border-emerald-500/40"
-          >
-            <option value="default">Sort: Default</option>
-            <option value="title-asc">Title (A → Z)</option>
-            <option value="title-desc">Title (Z → A)</option>
-            <option value="diff-asc">Difficulty (Easy → Hard)</option>
-            <option value="diff-desc">Difficulty (Hard → Easy)</option>
-            <option value="category">Category (A → Z)</option>
-          </select>
+            onChange={setSortBy}
+            align="right"
+            options={[
+              { value: "default", label: "Sort: Default" },
+              { value: "title-asc", label: "Title (A → Z)" },
+              { value: "title-desc", label: "Title (Z → A)" },
+              { value: "diff-asc", label: "Difficulty (Easy → Hard)" },
+              { value: "diff-desc", label: "Difficulty (Hard → Easy)" },
+              { value: "category", label: "Category (A → Z)" },
+            ]}
+          />
         </div>
 
         {/* Problems Table */}

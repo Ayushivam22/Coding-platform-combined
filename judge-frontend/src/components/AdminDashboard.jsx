@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Search, Trophy, Users, FileCode2, Activity } from "lucide-react";
+import Dropdown from "./Dropdown";
 import {
   createProblem,
   updateProblem,
@@ -61,6 +62,7 @@ export default function AdminDashboard({
   const [overview, setOverview] = useState(null);
   const [overviewContests, setOverviewContests] = useState([]);
   const [overviewLoading, setOverviewLoading] = useState(true);
+  const [overviewError, setOverviewError] = useState("");
 
   const [deepLinkContestId, setDeepLinkContestId] = useState(null);
   const [autoCreateContest, setAutoCreateContest] = useState(false);
@@ -80,13 +82,17 @@ export default function AdminDashboard({
     if (adminTab !== "overview") return;
     let active = true;
     setOverviewLoading(true);
+    setOverviewError("");
     Promise.all([fetchAdminOverview(), fetchContests()])
       .then(([ov, cData]) => {
         if (!active) return;
         setOverview(ov);
         setOverviewContests(cData.contests || []);
       })
-      .catch(() => {})
+      .catch((err) => {
+        if (!active) return;
+        setOverviewError(err.message || "Failed to load admin overview");
+      })
       .finally(() => {
         if (active) setOverviewLoading(false);
       });
@@ -236,56 +242,40 @@ export default function AdminDashboard({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex items-center p-1 rounded-full bg-[#13161c] border border-white/[0.08] text-xs">
-              {[
-                { id: "overview", label: "Overview" },
-                { id: "users", label: "Users" },
-                { id: "contests", label: "Contests" },
-                { id: "problems", label: "Questions" },
-              ].map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => {
-                    setAutoCreateContest(false);
-                    setAdminTab(t.id);
-                  }}
-                  className={`px-3.5 py-1.5 rounded-full font-medium transition-all ${
-                    adminTab === t.id
-                      ? "bg-white/[0.1] text-zinc-100"
-                      : "text-zinc-400 hover:text-zinc-200"
-                  }`}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
-
-            {adminTab === "problems" && (
+          <div className="inline-flex items-center p-1 rounded-full bg-[#13161c] border border-white/[0.08] text-xs flex-shrink-0">
+            {[
+              { id: "overview", label: "Overview" },
+              { id: "users", label: "Users" },
+              { id: "contests", label: "Contests" },
+              { id: "problems", label: "Questions" },
+            ].map((t) => (
               <button
+                key={t.id}
                 type="button"
-                onClick={startNew}
-                className="text-xs font-medium px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white transition-colors"
+                onClick={() => {
+                  setAutoCreateContest(false);
+                  setAdminTab(t.id);
+                }}
+                className={`px-3.5 py-1.5 rounded-full font-medium transition-all ${
+                  adminTab === t.id
+                    ? "bg-white/[0.1] text-zinc-100"
+                    : "text-zinc-400 hover:text-zinc-200"
+                }`}
               >
-                + New Problem
+                {t.label}
               </button>
-            )}
-            {adminTab === "overview" && (
-              <button
-                type="button"
-                onClick={openNewContestInTab}
-                className="text-xs font-medium px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white transition-colors"
-              >
-                + New Contest
-              </button>
-            )}
+            ))}
           </div>
         </div>
 
         {/* OVERVIEW TAB */}
         {adminTab === "overview" && (
           <div className="space-y-6">
+            {overviewError && (
+              <div className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-2xl px-4 py-3">
+                {overviewError}
+              </div>
+            )}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <button
                 type="button"
@@ -357,17 +347,26 @@ export default function AdminDashboard({
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Ongoing & Past Contests Snapshot */}
               <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] overflow-hidden">
-                <div className="px-6 py-4 border-b border-white/[0.07] flex items-center justify-between">
+                <div className="px-6 py-4 border-b border-white/[0.07] flex items-center justify-between gap-3">
                   <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
                     Ongoing &amp; Past Contests
                   </h2>
-                  <button
-                    type="button"
-                    onClick={() => setAdminTab("contests")}
-                    className="text-xs text-emerald-400 hover:underline"
-                  >
-                    Manage All →
-                  </button>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={openNewContestInTab}
+                      className="text-xs font-medium px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white transition-colors"
+                    >
+                      + New Contest
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAdminTab("contests")}
+                      className="text-xs text-emerald-400 hover:underline"
+                    >
+                      Manage All →
+                    </button>
+                  </div>
                 </div>
                 <div className="divide-y divide-white/[0.06]">
                   {overviewLoading ? (
@@ -577,15 +576,16 @@ export default function AdminDashboard({
                   </div>
                   <div className="space-y-1.5">
                     <label className="text-zinc-400 block">Difficulty</label>
-                    <select
+                    <Dropdown
                       value={form.difficulty}
-                      onChange={(e) => setForm({ ...form, difficulty: e.target.value })}
-                      className="w-full px-3.5 py-2 rounded-xl border border-white/10 bg-[#0b0d11] text-zinc-100 focus:outline-none focus:border-emerald-500/40"
-                    >
-                      <option value="Easy">Easy</option>
-                      <option value="Medium">Medium</option>
-                      <option value="Hard">Hard</option>
-                    </select>
+                      onChange={(val) => setForm({ ...form, difficulty: val })}
+                      className="w-full"
+                      options={[
+                        { value: "Easy", label: "Easy" },
+                        { value: "Medium", label: "Medium" },
+                        { value: "Hard", label: "Hard" },
+                      ]}
+                    />
                   </div>
                 </div>
 
@@ -603,15 +603,17 @@ export default function AdminDashboard({
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <label className="text-zinc-400">Starter Code</label>
-                    <select
+                    <Dropdown
+                      size="sm"
+                      align="right"
                       value={starterLang}
-                      onChange={(e) => setStarterLang(e.target.value)}
-                      className="px-3 py-1 rounded-full border border-white/10 bg-[#0b0d11] text-zinc-200"
-                    >
-                      <option value="cpp">C++</option>
-                      <option value="c">C</option>
-                      <option value="python">Python</option>
-                    </select>
+                      onChange={setStarterLang}
+                      options={[
+                        { value: "cpp", label: "C++" },
+                        { value: "c", label: "C" },
+                        { value: "python", label: "Python" },
+                      ]}
+                    />
                   </div>
                   <textarea
                     rows={5}
@@ -717,19 +719,28 @@ export default function AdminDashboard({
             )}
 
             <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] overflow-hidden">
-              <div className="px-6 py-4 border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-2">
+              <div className="px-6 py-4 border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
                   All Problems ({filteredProblems.length})
                 </h2>
-                <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    value={problemSearch}
-                    onChange={(e) => setProblemSearch(e.target.value)}
-                    placeholder="Search problems..."
-                    className="pl-9 pr-4 py-1.5 rounded-full border border-white/10 bg-[#0b0d11] text-xs text-zinc-200 w-60 focus:outline-none focus:border-emerald-500/40"
-                  />
+                <div className="flex items-center gap-3">
+                  <div className="relative">
+                    <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={problemSearch}
+                      onChange={(e) => setProblemSearch(e.target.value)}
+                      placeholder="Search problems..."
+                      className="pl-9 pr-4 py-1.5 rounded-full border border-white/10 bg-[#0b0d11] text-xs text-zinc-200 w-60 focus:outline-none focus:border-emerald-500/40"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={startNew}
+                    className="text-xs font-medium px-4 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white transition-colors"
+                  >
+                    + New Problem
+                  </button>
                 </div>
               </div>
 

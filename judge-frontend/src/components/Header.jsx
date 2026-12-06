@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import Dropdown from "./Dropdown";
 
 export default function Header({
   user,
@@ -157,20 +158,19 @@ export default function Header({
                 </button>
               ) : (
                 problems.length > 0 && (
-                  <select
+                  <Dropdown
+                    size="sm"
                     value={problem?.id || ""}
-                    onChange={(e) => {
-                      const found = problems.find((p) => p.id === e.target.value);
+                    onChange={(val) => {
+                      const found = problems.find((p) => p.id === val);
                       if (found) onSelectProblem(found);
                     }}
-                    className="text-xs px-3 py-1.5 rounded-full border border-white/10 bg-[#0b0d11] text-zinc-200 max-w-[210px] truncate focus:outline-none focus:border-emerald-500/40"
-                  >
-                    {problems.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.title}
-                      </option>
-                    ))}
-                  </select>
+                    className="max-w-[220px]"
+                    options={problems.map((p) => ({
+                      value: p.id,
+                      label: p.title,
+                    }))}
+                  />
                 )
               )}
             </>
@@ -196,15 +196,17 @@ export default function Header({
                 {serverStatus?.online ? `Online · ${serverStatus.latency ?? 0}ms` : "Offline"}
               </div>
 
-              <select
+              <Dropdown
+                size="sm"
                 value={language}
-                onChange={(e) => onLanguageChange(e.target.value)}
-                className="text-xs px-3 py-1.5 rounded-full border border-white/10 bg-[#0b0d11] text-zinc-200 focus:outline-none focus:border-emerald-500/40"
-              >
-                <option value="cpp">C++</option>
-                <option value="c">C</option>
-                <option value="python">Python</option>
-              </select>
+                onChange={onLanguageChange}
+                align="right"
+                options={[
+                  { value: "cpp", label: "C++" },
+                  { value: "c", label: "C" },
+                  { value: "python", label: "Python" },
+                ]}
+              />
 
               <button
                 type="button"
