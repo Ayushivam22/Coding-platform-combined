@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom";
 import Header from "./components/Header";
 import ProblemPane from "./components/ProblemPane";
 import CodeEditorPane from "./components/CodeEditorPane";
@@ -7,6 +8,7 @@ import SettingsModal from "./components/SettingsModal";
 import LoginPage from "./components/LoginPage";
 import AdminDashboard from "./components/AdminDashboard";
 import UserDashboard from "./components/UserDashboard";
+import SubmissionsPage from "./components/SubmissionsPage";
 import { PLAYGROUND_TEMPLATES } from "./lib/problems";
 import {
   executeCode,
@@ -24,11 +26,11 @@ function normalizeOutput(s) {
 }
 
 export default function App() {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [user, setUser] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [problems, setProblems] = useState([]);
-  const [adminOpen, setAdminOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
   const [mode, setMode] = useState("problem"); // "problem" | "playground"
   const [language, setLanguage] = useState("cpp");
   const [problem, setProblem] = useState(null);
@@ -87,9 +89,8 @@ export default function App() {
     setProblem(null);
     setSubmissions([]);
     setCode("");
-    setAdminOpen(false);
-    setProfileOpen(false);
-  }, []);
+    navigate("/login");
+  }, [navigate]);
 
   // ── Health check loop ──
   useEffect(() => {
@@ -117,19 +118,38 @@ export default function App() {
     }
   }, [mode, problem]);
 
+  // ── Sync mode with URL route (/problems vs /playground) ──
+  useEffect(() => {
+    if (location.pathname === "/playground" && mode !== "playground") {
+      setMode("playground");
+      setCode(PLAYGROUND_TEMPLATES[language] || "");
+      setActiveConsoleTab("stdin");
+      setRunOutput(null);
+      setTestResults(null);
+    } else if (location.pathname === "/problems" && mode !== "problem") {
+      setMode("problem");
+      setCode(problem?.starterCode?.[language] || "");
+      setActiveConsoleTab("testcases");
+      setRunOutput(null);
+      setTestResults(null);
+    }
+  }, [location.pathname, mode, language, problem]);
+
   // ── Switch mode ──
   const switchMode = useCallback((newMode) => {
     setMode(newMode);
     if (newMode === "playground") {
       setCode(PLAYGROUND_TEMPLATES[language] || "");
       setActiveConsoleTab("stdin");
+      navigate("/playground");
     } else {
       setCode(problem?.starterCode?.[language] || "");
       setActiveConsoleTab("testcases");
+      navigate("/problems");
     }
     setRunOutput(null);
     setTestResults(null);
-  }, [language, problem]);
+  }, [language, problem, navigate]);
 
   // ── Run (Ctrl+Enter) ──
   const handleRun = useCallback(async () => {
@@ -275,61 +295,36 @@ export default function App() {
   }
 
   if (!user) {
-    return <LoginPage onLogin={(u) => setUser(u)} />;
-  }
-
-  if (adminOpen && user?.role === "admin") {
     return (
-      <AdminDashboard
-        problems={problems}
-        user={user}
-        onBack={() => setAdminOpen(false)}
-        onLogout={handleLogout}
-        onProblemsChange={(next) => {
-          setProblems(next);
-          if (next.length) {
-            const current = next.find((p) => p.id === problem?.id);
-            if (current) {
-              setProblem(current);
-            } else {
-              switchProblem(next[0]);
-            }
-          } else {
-            setProblem(null);
-            setCode("");
+      <Routes>
+        <Route
+          path="/login"
+          element={
+            <LoginPage
+              onLogin={(u) => {
+                setUser(u);
+                navigate("/problems");
+              }}
+            />
           }
-        }}
-      />
+        />
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
     );
   }
 
-  if (profileOpen) {
-    return (
-      <UserDashboard
-        user={user}
-        problems={problems}
-        submissions={submissions}
-        onBack={() => setProfileOpen(false)}
-        onAdminOpen={() => {
-          setProfileOpen(false);
-          setAdminOpen(true);
-        }}
-        onLogout={handleLogout}
-        onOpenSubmission={(sub) => {
-          const targetProblem = problems.find((p) => p.id === sub.problemId);
-          if (targetProblem) {
-            setProblem(targetProblem);
-          }
-          setMode("problem");
-          if (sub.language) setLanguage(sub.language);
-          setCode(sub.code || "");
-          setProfileOpen(false);
-        }}
-      />
-    );
-  }
+  const openSubmissionInIde = (sub) => {
+    const targetProblem = problems.find((p) => p.id === sub.problemId);
+    if (targetProblem) {
+      setProblem(targetProblem);
+    }
+    setMode("problem");
+    if (sub.language) setLanguage(sub.language);
+    setCode(sub.code || "");
+    navigate("/problems");
+  };
 
-  return (
+  const ideView = (
     <div className="flex flex-col w-screen h-screen bg-[var(--color-background)] overflow-hidden">
       <Header
         mode={mode}
@@ -346,8 +341,9 @@ export default function App() {
         onSubmit={handleSubmit}
         onSettingsOpen={() => setSettingsOpen(true)}
         user={user}
-        onProfileOpen={() => setProfileOpen(true)}
-        onAdminOpen={() => setAdminOpen(true)}
+        onSubmissionsOpen={() => navigate("/submission")}
+        onProfileOpen={() => navigate("/dashboard")}
+        onAdminOpen={() => navigate("/admin")}
         onLogout={handleLogout}
       />
 
@@ -417,5 +413,71 @@ export default function App() {
 
       {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} onHealthCheck={() => checkHealth().then(setServerStatus)} />}
     </div>
+  );
+
+  return (
+    <Routes>
+      <Route path="/login" element={<Navigate to="/problems" replace />} />
+      <Route path="/problems" element={ideView} />
+      <Route path="/playground" element={ideView} />
+      <Route
+        path="/dashboard"
+        element={
+          <UserDashboard
+            user={user}
+            problems={problems}
+            submissions={submissions}
+            onBack={() => navigate("/problems")}
+            onAdminOpen={() => navigate("/admin")}
+            onLogout={handleLogout}
+            onOpenSubmission={openSubmissionInIde}
+          />
+        }
+      />
+      <Route
+        path="/submission"
+        element={
+          <SubmissionsPage
+            user={user}
+            submissions={submissions}
+            onBack={() => navigate("/problems")}
+            onDashboardOpen={() => navigate("/dashboard")}
+            onAdminOpen={() => navigate("/admin")}
+            onLogout={handleLogout}
+            onOpenSubmission={openSubmissionInIde}
+          />
+        }
+      />
+      <Route
+        path="/admin"
+        element={
+          user?.role === "admin" ? (
+            <AdminDashboard
+              problems={problems}
+              user={user}
+              onBack={() => navigate("/problems")}
+              onLogout={handleLogout}
+              onProblemsChange={(next) => {
+                setProblems(next);
+                if (next.length) {
+                  const current = next.find((p) => p.id === problem?.id);
+                  if (current) {
+                    setProblem(current);
+                  } else {
+                    switchProblem(next[0]);
+                  }
+                } else {
+                  setProblem(null);
+                  setCode("");
+                }
+              }}
+            />
+          ) : (
+            <Navigate to="/problems" replace />
+          )
+        }
+      />
+      <Route path="*" element={<Navigate to="/problems" replace />} />
+    </Routes>
   );
 }

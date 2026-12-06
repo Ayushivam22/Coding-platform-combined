@@ -13,6 +13,7 @@ export default function Header({
   onSubmit,
   onSettingsOpen,
   user,
+  onSubmissionsOpen,
   onProfileOpen,
   onAdminOpen,
   onLogout,
@@ -142,11 +143,19 @@ export default function Header({
           <>
             <button
               type="button"
+              onClick={onSubmissionsOpen}
+              className="text-xs px-2.5 py-1 rounded-md border border-white/10 text-zinc-300 hover:bg-zinc-800 transition-colors"
+              title="View Submissions (/submission)"
+            >
+              Submissions
+            </button>
+            <button
+              type="button"
               onClick={onProfileOpen}
               className="text-xs px-2.5 py-1 rounded-md border border-white/10 text-zinc-200 hover:bg-zinc-800 transition-colors"
-              title="Open Profile Dashboard"
+              title="Open Profile Dashboard (/dashboard)"
             >
-              {user.username}
+              Dashboard ({user.username})
             </button>
             <button
               type="button"
