@@ -9,6 +9,7 @@ import LoginPage from "./components/LoginPage";
 import AdminDashboard from "./components/AdminDashboard";
 import UserDashboard from "./components/UserDashboard";
 import SubmissionsPage from "./components/SubmissionsPage";
+import ProblemsPage from "./components/ProblemsPage";
 import { PLAYGROUND_TEMPLATES } from "./lib/problems";
 import {
   executeCode,
@@ -118,7 +119,7 @@ export default function App() {
     }
   }, [mode, problem]);
 
-  // ── Sync mode with URL route (/problems vs /playground) ──
+  // ── Sync mode and selected problem with URL route ──
   useEffect(() => {
     if (location.pathname === "/playground" && mode !== "playground") {
       setMode("playground");
@@ -126,14 +127,22 @@ export default function App() {
       setActiveConsoleTab("stdin");
       setRunOutput(null);
       setTestResults(null);
-    } else if (location.pathname === "/problems" && mode !== "problem") {
-      setMode("problem");
-      setCode(problem?.starterCode?.[language] || "");
-      setActiveConsoleTab("testcases");
-      setRunOutput(null);
-      setTestResults(null);
+    } else if (location.pathname.startsWith("/problems/")) {
+      const slug = decodeURIComponent(location.pathname.slice("/problems/".length));
+      const matched = problems.find((p) => p.id === slug);
+      if (matched) {
+        if (mode !== "problem") setMode("problem");
+        if (problem?.id !== matched.id) {
+          setProblem(matched);
+          setCode(matched.starterCode?.[language] || "");
+          setActiveTestcaseIdx(0);
+          setActiveConsoleTab("testcases");
+          setRunOutput(null);
+          setTestResults(null);
+        }
+      }
     }
-  }, [location.pathname, mode, language, problem]);
+  }, [location.pathname, mode, language, problems, problem]);
 
   // ── Switch mode ──
   const switchMode = useCallback((newMode) => {
@@ -145,7 +154,7 @@ export default function App() {
     } else {
       setCode(problem?.starterCode?.[language] || "");
       setActiveConsoleTab("testcases");
-      navigate("/problems");
+      navigate(problem ? `/problems/${encodeURIComponent(problem.id)}` : "/problems");
     }
     setRunOutput(null);
     setTestResults(null);
@@ -321,7 +330,18 @@ export default function App() {
     setMode("problem");
     if (sub.language) setLanguage(sub.language);
     setCode(sub.code || "");
-    navigate("/problems");
+    navigate(
+      targetProblem
+        ? `/problems/${encodeURIComponent(targetProblem.id)}`
+        : "/problems"
+    );
+  };
+
+  const selectProblemAndOpenIde = (p) => {
+    switchProblem(p);
+    setMode("problem");
+    setActiveConsoleTab("testcases");
+    navigate(`/problems/${encodeURIComponent(p.id)}`);
   };
 
   const ideView = (
@@ -329,11 +349,12 @@ export default function App() {
       <Header
         mode={mode}
         onModeChange={switchMode}
+        onProblemsListOpen={() => navigate("/problems")}
         language={language}
         onLanguageChange={switchLanguage}
         problem={problem}
         problems={problems}
-        onProblemChange={switchProblem}
+        onProblemChange={selectProblemAndOpenIde}
         serverStatus={serverStatus}
         isRunning={isRunning}
         isSubmitting={isSubmitting}
@@ -418,7 +439,23 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Navigate to="/problems" replace />} />
-      <Route path="/problems" element={ideView} />
+      <Route
+        path="/problems"
+        element={
+          <ProblemsPage
+            user={user}
+            problems={problems}
+            submissions={submissions}
+            onSelectProblem={selectProblemAndOpenIde}
+            onPlaygroundOpen={() => switchMode("playground")}
+            onSubmissionsOpen={() => navigate("/submission")}
+            onDashboardOpen={() => navigate("/dashboard")}
+            onAdminOpen={() => navigate("/admin")}
+            onLogout={handleLogout}
+          />
+        }
+      />
+      <Route path="/problems/:problemId" element={ideView} />
       <Route path="/playground" element={ideView} />
       <Route
         path="/dashboard"

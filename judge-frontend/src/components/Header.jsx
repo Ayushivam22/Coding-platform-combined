@@ -1,6 +1,7 @@
 export default function Header({
   mode,
   onModeChange,
+  onProblemsListOpen,
   language,
   onLanguageChange,
   problem,
@@ -33,14 +34,14 @@ export default function Header({
         <div className="flex items-center p-0.5 rounded-md bg-[#0f1115] border border-white/10 text-xs">
           <button
             type="button"
-            onClick={() => onModeChange("problem")}
+            onClick={onProblemsListOpen}
             className={`px-2.5 py-1 rounded-[5px] font-medium transition-colors ${
               mode === "problem"
                 ? "bg-zinc-800 text-zinc-100 shadow-sm"
                 : "text-zinc-400 hover:text-zinc-200"
             }`}
           >
-            Problems
+            All Problems
           </button>
           <button
             type="button"
