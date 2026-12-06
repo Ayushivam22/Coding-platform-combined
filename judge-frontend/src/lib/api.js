@@ -7,15 +7,20 @@
 const DEFAULT_URL = import.meta.env.VITE_JUDGE_URL || "http://localhost:3000";
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
+let memoryToken = "";
+
 function getToken() {
+  if (memoryToken) return memoryToken;
   try {
-    return localStorage.getItem("pxj_token") || "";
+    memoryToken = localStorage.getItem("pxj_token") || "";
+    return memoryToken;
   } catch {
-    return "";
+    return memoryToken;
   }
 }
 
 export function setToken(token) {
+  memoryToken = token || "";
   try {
     if (token) localStorage.setItem("pxj_token", token);
     else localStorage.removeItem("pxj_token");
