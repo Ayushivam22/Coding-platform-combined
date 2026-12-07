@@ -7,11 +7,13 @@ import ConsolePane from "./components/ConsolePane";
 import SettingsModal from "./components/SettingsModal";
 import LoginPage from "./components/LoginPage";
 import AdminDashboard from "./components/AdminDashboard";
+import AdminQuestionsPage from "./components/AdminQuestionsPage";
 import UserDashboard from "./components/UserDashboard";
 import SubmissionsPage from "./components/SubmissionsPage";
 import ProblemsPage from "./components/ProblemsPage";
 import ContestsPage from "./components/ContestsPage";
 import ContestDetailPage from "./components/ContestDetailPage";
+import { AppBootSkeleton } from "./components/Loaders";
 import { PLAYGROUND_TEMPLATES } from "./lib/problems";
 import {
   executeCode,
@@ -24,7 +26,7 @@ import {
   logoutUser,
 } from "./lib/api";
 
-function ContestDetailRoute({ user, onBackToContests, onSolveProblem, onLogout }) {
+function ContestDetailRoute({ user, onBackToContests, onSolveProblem, onPracticeProblem, onLogout }) {
   const { contestId } = useParams();
   return (
     <ContestDetailPage
@@ -32,6 +34,7 @@ function ContestDetailRoute({ user, onBackToContests, onSolveProblem, onLogout }
       user={user}
       onBackToContests={onBackToContests}
       onSolveProblem={onSolveProblem}
+      onPracticeProblem={onPracticeProblem}
       onLogout={onLogout}
     />
   );
@@ -94,9 +97,13 @@ export default function App() {
         setProblems([]);
         setProblem(null);
       });
-    fetchSubmissions()
-      .then((subs) => setSubmissions(Array.isArray(subs) ? subs : []))
-      .catch(() => setSubmissions([]));
+    if (user.role !== "admin") {
+      fetchSubmissions()
+        .then((subs) => setSubmissions(Array.isArray(subs) ? subs : []))
+        .catch(() => setSubmissions([]));
+    } else {
+      setSubmissions([]);
+    }
   }, [user]);
 
   const handleLogout = useCallback(() => {
@@ -305,8 +312,15 @@ export default function App() {
     }
   }, [isSubmitting, mode, problem, language, activeContestId]);
 
-  // ── Keyboard shortcuts ──
+  // ── Keyboard shortcuts (IDE only, regular users) ──
   useEffect(() => {
+    if (!user || user.role === "admin") return;
+    const isIdeRoute =
+      location.pathname.startsWith("/problems/") ||
+      location.pathname === "/playground" ||
+      Boolean(activeContestId);
+    if (!isIdeRoute) return;
+
     const handler = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
@@ -319,7 +333,7 @@ export default function App() {
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [handleRun, handleSubmit]);
+  }, [user, location.pathname, activeContestId, handleRun, handleSubmit]);
 
   // ── Restore code from a past submission ──
   const restoreCode = useCallback((subCode) => {
@@ -359,11 +373,7 @@ export default function App() {
   }, []);
 
   if (!authChecked) {
-    return (
-      <div className="w-screen h-screen bg-[#0f1115] text-zinc-400 flex items-center justify-center text-xs">
-        Loading...
-      </div>
-    );
+    return <AppBootSkeleton />;
   }
 
   if (!user) {
@@ -375,7 +385,7 @@ export default function App() {
             <LoginPage
               onLogin={(u) => {
                 setUser(u);
-                navigate("/problems");
+                navigate(u?.role === "admin" ? "/admin" : "/problems");
               }}
             />
           }
@@ -485,7 +495,7 @@ export default function App() {
   );
 
   return (
-    <div className="flex flex-col w-screen h-screen bg-[#0f1115] overflow-hidden">
+    <div className="flex flex-col w-screen h-screen bg-[#0b0d11] overflow-hidden">
       <Header
         user={user}
         problem={problem}
@@ -503,25 +513,35 @@ export default function App() {
       />
 
       <Routes>
-        <Route path="/login" element={<Navigate to="/problems" replace />} />
+        <Route
+          path="/login"
+          element={<Navigate to={user?.role === "admin" ? "/admin" : "/problems"} replace />}
+        />
         <Route
           path="/problems"
           element={
-            <ProblemsPage
-              user={user}
-              problems={problems}
-              submissions={submissions}
-              onSelectProblem={selectProblemAndOpenIde}
-              onContestsOpen={() => navigate("/contests")}
-              onPlaygroundOpen={() => switchMode("playground")}
-              onSubmissionsOpen={() => navigate("/submission")}
-              onDashboardOpen={() => navigate("/dashboard")}
-              onAdminOpen={() => navigate("/admin")}
-              onLogout={handleLogout}
-            />
+            user?.role === "admin" ? (
+              <Navigate to="/admin" replace />
+            ) : (
+              <ProblemsPage
+                user={user}
+                problems={problems}
+                submissions={submissions}
+                onSelectProblem={selectProblemAndOpenIde}
+                onContestsOpen={() => navigate("/contests")}
+                onPlaygroundOpen={() => switchMode("playground")}
+                onSubmissionsOpen={() => navigate("/submission")}
+                onDashboardOpen={() => navigate("/dashboard")}
+                onAdminOpen={() => navigate("/admin")}
+                onLogout={handleLogout}
+              />
+            )
           }
         />
-        <Route path="/problems/:problemId" element={ideView} />
+        <Route
+          path="/problems/:problemId"
+          element={user?.role === "admin" ? <Navigate to="/admin" replace /> : ideView}
+        />
         <Route
           path="/contests"
           element={
@@ -544,38 +564,64 @@ export default function App() {
               user={user}
               onBackToContests={() => navigate("/contests")}
               onSolveProblem={openContestProblemInIde}
+              onPracticeProblem={(p) => {
+                switchProblem(p);
+                setMode("problem");
+                setActiveConsoleTab("testcases");
+                navigate(`/problems/${encodeURIComponent(p.id)}`);
+              }}
               onLogout={handleLogout}
             />
           }
         />
-        <Route path="/contests/:contestId/problems/:problemId" element={ideView} />
-        <Route path="/playground" element={ideView} />
+        <Route
+          path="/contests/:contestId/problems/:problemId"
+          element={
+            user?.role === "admin" ? (
+              <Navigate to="/contests" replace />
+            ) : (
+              ideView
+            )
+          }
+        />
+        <Route
+          path="/playground"
+          element={user?.role === "admin" ? <Navigate to="/admin" replace /> : ideView}
+        />
         <Route
           path="/dashboard"
           element={
-            <UserDashboard
-              user={user}
-              problems={problems}
-              submissions={submissions}
-              onBack={() => navigate("/problems")}
-              onAdminOpen={() => navigate("/admin")}
-              onLogout={handleLogout}
-              onOpenSubmission={openSubmissionInIde}
-            />
+            user?.role === "admin" ? (
+              <Navigate to="/admin" replace />
+            ) : (
+              <UserDashboard
+                user={user}
+                problems={problems}
+                submissions={submissions}
+                onBack={() => navigate("/problems")}
+                onAdminOpen={() => navigate("/admin")}
+                onLogout={handleLogout}
+                onOpenSubmission={openSubmissionInIde}
+              />
+            )
           }
         />
         <Route
           path="/submission"
           element={
-            <SubmissionsPage
-              user={user}
-              submissions={submissions}
-              onBack={() => navigate("/problems")}
-              onDashboardOpen={() => navigate("/dashboard")}
-              onAdminOpen={() => navigate("/admin")}
-              onLogout={handleLogout}
-              onOpenSubmission={openSubmissionInIde}
-            />
+            user?.role === "admin" ? (
+              <Navigate to="/admin" replace />
+            ) : (
+              <SubmissionsPage
+                user={user}
+                submissions={submissions}
+                onBack={() => navigate("/problems")}
+                onDashboardOpen={() => navigate("/dashboard")}
+                onAdminOpen={() => navigate("/admin")}
+                onLogout={handleLogout}
+                onOpenSubmission={openSubmissionInIde}
+              />
+            )
           }
         />
         <Route
@@ -585,8 +631,19 @@ export default function App() {
               <AdminDashboard
                 problems={problems}
                 user={user}
-                onBack={() => navigate("/problems")}
-                onLogout={handleLogout}
+                onOpenQuestionSetter={() => navigate("/admin/questions")}
+              />
+            ) : (
+              <Navigate to="/problems" replace />
+            )
+          }
+        />
+        <Route
+          path="/admin/questions"
+          element={
+            user?.role === "admin" ? (
+              <AdminQuestionsPage
+                problems={problems}
                 onProblemsChange={(next) => {
                   setProblems(next);
                   if (next.length) {
@@ -607,10 +664,13 @@ export default function App() {
             )
           }
         />
-        <Route path="*" element={<Navigate to="/problems" replace />} />
+        <Route
+          path="*"
+          element={<Navigate to={user?.role === "admin" ? "/admin" : "/problems"} replace />}
+        />
       </Routes>
 
-      {settingsOpen && (
+      {settingsOpen && user?.role !== "admin" && (
         <SettingsModal
           onClose={() => setSettingsOpen(false)}
           onHealthCheck={() => checkHealth().then(setServerStatus)}

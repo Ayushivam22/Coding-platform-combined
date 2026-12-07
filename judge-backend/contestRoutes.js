@@ -21,13 +21,16 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
       const { rows } = await pool.query(
         `SELECT
            c.*,
+           u.username AS creator_username,
            (SELECT COUNT(*)::int FROM contest_participants cp WHERE cp.contest_id = c.id) AS participant_count,
            (SELECT COUNT(*)::int FROM contest_problems cpr WHERE cpr.contest_id = c.id) AS problem_count,
+           (SELECT COUNT(*)::int FROM contest_submissions cs WHERE cs.contest_id = c.id) AS submission_count,
            EXISTS(
              SELECT 1 FROM contest_participants cp2
              WHERE cp2.contest_id = c.id AND cp2.user_id = $1
            ) AS is_registered
          FROM contests c
+         LEFT JOIN users u ON u.id = c.created_by
          ORDER BY c.start_time DESC`,
         [req.user.id]
       );
@@ -42,8 +45,12 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
           endTime: r.end_time,
           wrongPenaltyMinutes: r.wrong_penalty_minutes,
           wrongPointDeduction: Number(r.wrong_point_deduction),
+          createdBy: r.created_by,
+          creatorUsername: r.creator_username || null,
+          isCreatedByMe: r.created_by === req.user.id,
           participantCount: r.participant_count,
           problemCount: r.problem_count,
+          submissionCount: r.submission_count,
           isRegistered: r.is_registered,
           status: getContestStatus(r.start_time, r.end_time, now),
         })),
@@ -60,12 +67,15 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
       const contestRes = await pool.query(
         `SELECT
            c.*,
+           u.username AS creator_username,
            (SELECT COUNT(*)::int FROM contest_participants cp WHERE cp.contest_id = c.id) AS participant_count,
+           (SELECT COUNT(*)::int FROM contest_submissions cs WHERE cs.contest_id = c.id) AS submission_count,
            EXISTS(
              SELECT 1 FROM contest_participants cp2
              WHERE cp2.contest_id = c.id AND cp2.user_id = $2
            ) AS is_registered
          FROM contests c
+         LEFT JOIN users u ON u.id = c.created_by
          WHERE c.id = $1`,
         [req.params.id, req.user.id]
       );
@@ -76,7 +86,17 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
       const deduction = Number(c.wrong_point_deduction || 0);
 
       const probRes = await pool.query(
-        `SELECT cp.order_index, cp.points, p.id, p.title, p.difficulty, p.description, p.starter_code, p.testcases
+        `SELECT
+           cp.order_index,
+           cp.points,
+           p.id,
+           p.title,
+           p.difficulty,
+           p.description,
+           p.starter_code,
+           p.testcases,
+           (SELECT COUNT(DISTINCT cs.user_id)::int FROM contest_submissions cs WHERE cs.contest_id = cp.contest_id AND cs.problem_id = cp.problem_id AND cs.verdict = 'ACCEPTED') AS solved_count,
+           (SELECT COUNT(DISTINCT cs.user_id)::int FROM contest_submissions cs WHERE cs.contest_id = cp.contest_id AND cs.problem_id = cp.problem_id) AS attempted_count
          FROM contest_problems cp
          JOIN problems p ON p.id = cp.problem_id
          WHERE cp.contest_id = $1
@@ -85,7 +105,7 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
       );
 
       const subRes = await pool.query(
-        `SELECT problem_id, verdict, submitted_at
+        `SELECT id, problem_id, language, verdict, execution_time, tests_passed, total_tests, submitted_at
          FROM contest_submissions
          WHERE contest_id = $1 AND user_id = $2
          ORDER BY submitted_at ASC`,
@@ -113,6 +133,8 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
           testcases: p.testcases || [],
           orderIndex: p.order_index,
           points: p.points,
+          solvedCount: p.solved_count,
+          attemptedCount: p.attempted_count,
           solved: Boolean(firstAc),
           wrongAttempts,
           earnedPoints: firstAc ? computeProblemScore(p.points, wrongAttempts, deduction) : 0,
@@ -130,11 +152,25 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
           endTime: c.end_time,
           wrongPenaltyMinutes: c.wrong_penalty_minutes,
           wrongPointDeduction: deduction,
+          createdBy: c.created_by,
+          creatorUsername: c.creator_username || null,
+          isCreatedByMe: c.created_by === req.user.id,
           participantCount: c.participant_count,
+          submissionCount: c.submission_count,
           isRegistered: c.is_registered,
           status: getContestStatus(c.start_time, c.end_time, now),
         },
         problems,
+        mySubmissions: [...subRes.rows].reverse().map((s) => ({
+          id: s.id,
+          problemId: s.problem_id,
+          language: s.language,
+          verdict: s.verdict,
+          executionTime: s.execution_time,
+          testsPassed: s.tests_passed,
+          totalTests: s.total_tests,
+          submittedAt: s.submitted_at,
+        })),
       });
     } catch (err) {
       res.status(500).json({ error: err.message });
@@ -392,12 +428,19 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
   // Leaderboard: LeetCode-style ranking
   app.get("/api/contests/:id/leaderboard", authMiddleware, async (req, res) => {
     try {
-      const contestRes = await pool.query("SELECT * FROM contests WHERE id = $1", [req.params.id]);
+      const now = new Date();
+      const contestRes = await pool.query(
+        `SELECT c.*, u.username AS creator_username
+         FROM contests c
+         LEFT JOIN users u ON u.id = c.created_by
+         WHERE c.id = $1`,
+        [req.params.id]
+      );
       const contest = contestRes.rows[0];
       if (!contest) return res.status(404).json({ error: "Contest not found" });
 
       const probRes = await pool.query(
-        `SELECT cp.problem_id, cp.order_index, cp.points, p.title
+        `SELECT cp.problem_id, cp.order_index, cp.points, p.title, p.difficulty
          FROM contest_problems cp
          JOIN problems p ON p.id = cp.problem_id
          WHERE cp.contest_id = $1
@@ -426,11 +469,21 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
       const deduction = Number(contest.wrong_point_deduction || 0);
 
       const subsByUser = new Map();
+      const problemStats = new Map();
+      for (const p of probRes.rows) {
+        problemStats.set(p.problem_id, { solvedUsers: new Set(), attemptedUsers: new Set() });
+      }
       for (const s of subRes.rows) {
         if (!subsByUser.has(s.user_id)) subsByUser.set(s.user_id, new Map());
         const probMap = subsByUser.get(s.user_id);
         if (!probMap.has(s.problem_id)) probMap.set(s.problem_id, []);
         probMap.get(s.problem_id).push(s);
+
+        const st = problemStats.get(s.problem_id);
+        if (st) {
+          st.attemptedUsers.add(s.user_id);
+          if (s.verdict === "ACCEPTED") st.solvedUsers.add(s.user_id);
+        }
       }
 
       const rows = partRes.rows.map((u) => {
@@ -514,6 +567,7 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
       }));
 
       res.json({
+        now: now.toISOString(),
         contest: {
           id: contest.id,
           title: contest.title,
@@ -521,15 +575,79 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
           endTime: contest.end_time,
           wrongPenaltyMinutes: penaltyMinutes,
           wrongPointDeduction: deduction,
-          status: getContestStatus(contest.start_time, contest.end_time),
+          createdBy: contest.created_by,
+          creatorUsername: contest.creator_username || null,
+          participantCount: partRes.rows.length,
+          status: getContestStatus(contest.start_time, contest.end_time, now),
         },
-        problems: probRes.rows.map((p) => ({
-          id: p.problem_id,
-          orderIndex: p.order_index,
-          points: p.points,
-          title: p.title,
-        })),
+        problems: probRes.rows.map((p) => {
+          const st = problemStats.get(p.problem_id);
+          return {
+            id: p.problem_id,
+            orderIndex: p.order_index,
+            points: p.points,
+            title: p.title,
+            difficulty: p.difficulty,
+            solvedCount: st ? st.solvedUsers.size : 0,
+            attemptedCount: st ? st.attemptedUsers.size : 0,
+          };
+        }),
         leaderboard,
+      });
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  // Admin: View all submissions in a contest
+  app.get("/api/contests/:id/submissions", authMiddleware, adminMiddleware, async (req, res) => {
+    try {
+      const contestRes = await pool.query("SELECT id FROM contests WHERE id = $1", [req.params.id]);
+      if (!contestRes.rows[0]) return res.status(404).json({ error: "Contest not found" });
+
+      const { rows } = await pool.query(
+        `SELECT
+           cs.id,
+           cs.user_id,
+           u.username,
+           u.display_name,
+           cs.problem_id,
+           p.title AS problem_title,
+           cp.order_index,
+           cs.language,
+           cs.verdict,
+           cs.execution_time,
+           cs.tests_passed,
+           cs.total_tests,
+           cs.code,
+           cs.submitted_at
+         FROM contest_submissions cs
+         JOIN users u ON u.id = cs.user_id
+         JOIN problems p ON p.id = cs.problem_id
+         LEFT JOIN contest_problems cp ON cp.contest_id = cs.contest_id AND cp.problem_id = cs.problem_id
+         WHERE cs.contest_id = $1
+         ORDER BY cs.submitted_at DESC
+         LIMIT 200`,
+        [req.params.id]
+      );
+
+      res.json({
+        submissions: rows.map((r) => ({
+          id: r.id,
+          userId: r.user_id,
+          username: r.username,
+          displayName: r.display_name || "",
+          problemId: r.problem_id,
+          problemTitle: r.problem_title,
+          orderIndex: r.order_index,
+          language: r.language,
+          verdict: r.verdict,
+          executionTime: r.execution_time,
+          testsPassed: r.tests_passed,
+          totalTests: r.total_tests,
+          code: r.code,
+          submittedAt: r.submitted_at,
+        })),
       });
     } catch (err) {
       res.status(500).json({ error: err.message });

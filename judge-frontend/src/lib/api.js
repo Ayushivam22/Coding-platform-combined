@@ -59,15 +59,28 @@ async function parseJsonSafe(res) {
   }
 }
 
-export async function loginUser(username, password) {
+export async function loginUser(username, password, role) {
   const res = await fetch(`${API_URL}/api/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "include",
-    body: JSON.stringify({ username, password }),
+    body: JSON.stringify({ username, password, role }),
   });
-  const data = await res.json();
+  const data = await parseJsonSafe(res);
   if (!res.ok) throw new Error(data.error || "Login failed");
+  setToken(data.token);
+  return data.user;
+}
+
+export async function signupUser({ username, password, displayName }) {
+  const res = await fetch(`${API_URL}/api/auth/signup`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify({ username, password, displayName }),
+  });
+  const data = await parseJsonSafe(res);
+  if (!res.ok) throw new Error(data.error || "Sign up failed");
   setToken(data.token);
   return data.user;
 }
@@ -270,6 +283,47 @@ export async function fetchContestLeaderboard(id) {
   });
   const data = await parseJsonSafe(res);
   if (!res.ok) throw new Error(data.error || "Failed to load leaderboard");
+  return data;
+}
+
+export async function fetchContestSubmissions(id) {
+  const res = await fetch(`${API_URL}/api/contests/${encodeURIComponent(id)}/submissions`, {
+    headers: authHeaders(),
+    credentials: "include",
+  });
+  const data = await parseJsonSafe(res);
+  if (!res.ok) throw new Error(data.error || "Failed to load contest submissions");
+  return data;
+}
+
+// ── Admin API ──
+export async function fetchAdminOverview() {
+  const res = await fetch(`${API_URL}/api/admin/overview`, {
+    headers: authHeaders(),
+    credentials: "include",
+  });
+  const data = await parseJsonSafe(res);
+  if (!res.ok) throw new Error(data.error || "Failed to load admin overview");
+  return data;
+}
+
+export async function fetchAdminUsers() {
+  const res = await fetch(`${API_URL}/api/admin/users`, {
+    headers: authHeaders(),
+    credentials: "include",
+  });
+  const data = await parseJsonSafe(res);
+  if (!res.ok) throw new Error(data.error || "Failed to load users");
+  return data;
+}
+
+export async function fetchAdminUserDetail(id) {
+  const res = await fetch(`${API_URL}/api/admin/users/${encodeURIComponent(id)}`, {
+    headers: authHeaders(),
+    credentials: "include",
+  });
+  const data = await parseJsonSafe(res);
+  if (!res.ok) throw new Error(data.error || "Failed to load user details");
   return data;
 }
 

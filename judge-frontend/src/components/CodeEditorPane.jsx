@@ -1,10 +1,10 @@
 import Editor from "@monaco-editor/react";
+import Dropdown from "./Dropdown";
 
 const MONACO_LANG_MAP = {
   cpp: "cpp",
+  c: "c",
   python: "python",
-  javascript: "javascript",
-  java: "java",
 };
 
 export default function CodeEditorPane({
@@ -15,25 +15,25 @@ export default function CodeEditorPane({
   onResetCode,
 }) {
   return (
-    <div className="h-full flex flex-col bg-[#121418]">
-      <div className="h-9 px-3 flex items-center justify-between border-b border-white/10 bg-[#16181d] text-xs">
+    <div className="h-full flex flex-col bg-[#0f1217]">
+      <div className="h-10 px-3 flex items-center justify-between border-b border-white/[0.07] bg-[#13161c] text-xs">
         <div className="flex items-center gap-2.5">
           <span className="font-medium text-zinc-400">Code</span>
-          <select
+          <Dropdown
+            size="sm"
             value={language}
-            onChange={(e) => onLanguageChange(e.target.value)}
-            className="px-2 py-0.5 rounded border border-white/10 bg-[#0f1115] text-zinc-200 focus:outline-none focus:border-zinc-500"
-          >
-            <option value="cpp">C++</option>
-            <option value="python">Python</option>
-            <option value="javascript">JavaScript</option>
-            <option value="java">Java</option>
-          </select>
+            onChange={onLanguageChange}
+            options={[
+              { value: "cpp", label: "C++" },
+              { value: "c", label: "C" },
+              { value: "python", label: "Python" },
+            ]}
+          />
         </div>
         <button
           type="button"
           onClick={onResetCode}
-          className="px-2.5 py-0.5 rounded border border-white/10 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 transition-colors"
+          className="px-3 py-1 rounded-full border border-white/10 text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.06] transition-colors"
         >
           Reset
         </button>
