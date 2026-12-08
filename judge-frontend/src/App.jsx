@@ -46,7 +46,7 @@ export default function App() {
   const [language, setLanguage] = useState("cpp");
   const [problem, setProblem] = useState(null);
   const [code, setCode] = useState("");
-  const [serverStatus, setServerStatus] = useState({ online: false, latency: null });
+  const [serverStatus, setServerStatus] = useState(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [submissions, setSubmissions] = useState([]);
 
@@ -124,12 +124,6 @@ export default function App() {
     setCode("");
     navigate("/login");
   }, [navigate]);
-
-  useEffect(() => {
-    checkHealth().then(setServerStatus);
-    const id = setInterval(() => checkHealth().then(setServerStatus), 12000);
-    return () => clearInterval(id);
-  }, []);
 
   const switchProblem = useCallback((p) => {
     setProblem(p);
@@ -268,7 +262,6 @@ export default function App() {
     <div className="flex flex-col w-screen h-screen bg-[#0b0d11] overflow-hidden">
       <Header
         user={user}
-        serverStatus={serverStatus}
         onSettingsOpen={() => setSettingsOpen(true)}
         onLogout={handleLogout}
       />
@@ -425,7 +418,12 @@ export default function App() {
       {settingsOpen && user?.role !== "admin" && (
         <SettingsModal
           onClose={() => setSettingsOpen(false)}
-          onHealthCheck={() => checkHealth().then(setServerStatus)}
+          serverStatus={serverStatus}
+          onHealthCheck={async () => {
+            const status = await checkHealth();
+            setServerStatus(status);
+            return status;
+          }}
         />
       )}
     </div>

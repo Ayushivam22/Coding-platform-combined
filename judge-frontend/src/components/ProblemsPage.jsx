@@ -177,7 +177,7 @@ export default function ProblemsPage({
         </div>
 
         {/* Search, Filter & Sort Toolbar */}
-        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3">
           <input
             type="text"
             value={search}
@@ -186,55 +186,57 @@ export default function ProblemsPage({
             className="w-full sm:flex-1 sm:min-w-[240px] px-4 py-2 text-xs rounded-full border border-white/10 bg-[#13161c] text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500/40"
           />
 
-          <div className="flex items-center p-1 rounded-full bg-[#13161c] border border-white/[0.08] text-xs overflow-x-auto max-w-full">
-            {["ALL", "Easy", "Medium", "Hard"].map((d) => (
-              <button
-                key={d}
-                type="button"
-                onClick={() => setDifficultyFilter(d)}
-                className={`px-3 py-1 rounded-full transition-all ${
-                  difficultyFilter === d
-                    ? "bg-white/[0.1] text-zinc-100 font-medium"
-                    : "text-zinc-400 hover:text-zinc-200"
-                }`}
-              >
-                {d === "ALL" ? "All" : d}
-              </button>
-            ))}
+          <div className="flex items-center gap-2 overflow-x-auto flex-nowrap w-full sm:w-auto max-w-full pb-1 sm:pb-0">
+            <div className="flex items-center p-1 rounded-full bg-[#13161c] border border-white/[0.08] text-xs flex-shrink-0">
+              {["ALL", "Easy", "Medium", "Hard"].map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  onClick={() => setDifficultyFilter(d)}
+                  className={`px-3 py-1 rounded-full whitespace-nowrap transition-all ${
+                    difficultyFilter === d
+                      ? "bg-white/[0.1] text-zinc-100 font-medium"
+                      : "text-zinc-400 hover:text-zinc-200"
+                  }`}
+                >
+                  {d === "ALL" ? "All" : d}
+                </button>
+              ))}
+            </div>
+
+            <Dropdown
+              value={categoryFilter}
+              onChange={setCategoryFilter}
+              options={categories.map((c) => ({
+                value: c,
+                label: c === "ALL" ? "All Categories" : c,
+              }))}
+            />
+
+            <Dropdown
+              value={statusFilter}
+              onChange={setStatusFilter}
+              options={[
+                { value: "ALL", label: "All Status" },
+                { value: "SOLVED", label: "Solved" },
+                { value: "UNSOLVED", label: "Unsolved" },
+              ]}
+            />
+
+            <Dropdown
+              value={sortBy}
+              onChange={setSortBy}
+              align="right"
+              options={[
+                { value: "default", label: "Sort: Default" },
+                { value: "title-asc", label: "Title (A → Z)" },
+                { value: "title-desc", label: "Title (Z → A)" },
+                { value: "diff-asc", label: "Difficulty (Easy → Hard)" },
+                { value: "diff-desc", label: "Difficulty (Hard → Easy)" },
+                { value: "category", label: "Category (A → Z)" },
+              ]}
+            />
           </div>
-
-          <Dropdown
-            value={categoryFilter}
-            onChange={setCategoryFilter}
-            options={categories.map((c) => ({
-              value: c,
-              label: c === "ALL" ? "All Categories" : c,
-            }))}
-          />
-
-          <Dropdown
-            value={statusFilter}
-            onChange={setStatusFilter}
-            options={[
-              { value: "ALL", label: "All Status" },
-              { value: "SOLVED", label: "Solved" },
-              { value: "UNSOLVED", label: "Unsolved" },
-            ]}
-          />
-
-          <Dropdown
-            value={sortBy}
-            onChange={setSortBy}
-            align="right"
-            options={[
-              { value: "default", label: "Sort: Default" },
-              { value: "title-asc", label: "Title (A → Z)" },
-              { value: "title-desc", label: "Title (Z → A)" },
-              { value: "diff-asc", label: "Difficulty (Easy → Hard)" },
-              { value: "diff-desc", label: "Difficulty (Hard → Easy)" },
-              { value: "category", label: "Category (A → Z)" },
-            ]}
-          />
         </div>
 
         {/* Problems Table (desktop grid / mobile card rows) */}
@@ -339,12 +341,12 @@ export default function ProblemsPage({
                 problems
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1 sm:pb-0">
                 <button
                   type="button"
                   disabled={currentPage <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="px-3.5 py-1.5 rounded-full border border-white/10 text-zinc-300 hover:bg-white/[0.06] disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                  className="flex-shrink-0 px-3.5 py-1.5 rounded-full border border-white/10 text-zinc-300 hover:bg-white/[0.06] disabled:opacity-40 disabled:pointer-events-none transition-colors"
                 >
                   Prev
                 </button>
@@ -353,7 +355,7 @@ export default function ProblemsPage({
                     key={num}
                     type="button"
                     onClick={() => setPage(num)}
-                    className={`w-8 h-8 rounded-full border text-xs transition-colors ${
+                    className={`flex-shrink-0 w-8 h-8 rounded-full border text-xs transition-colors ${
                       num === currentPage
                         ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-400 font-medium"
                         : "border-white/10 text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.06]"
@@ -366,7 +368,7 @@ export default function ProblemsPage({
                   type="button"
                   disabled={currentPage >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="px-3.5 py-1.5 rounded-full border border-white/10 text-zinc-300 hover:bg-white/[0.06] disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                  className="flex-shrink-0 px-3.5 py-1.5 rounded-full border border-white/10 text-zinc-300 hover:bg-white/[0.06] disabled:opacity-40 disabled:pointer-events-none transition-colors"
                 >
                   Next
                 </button>

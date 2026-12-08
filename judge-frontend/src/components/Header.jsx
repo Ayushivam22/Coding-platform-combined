@@ -4,7 +4,6 @@ import { Menu, X } from "lucide-react";
 
 export default function Header({
   user,
-  serverStatus,
   onSettingsOpen,
   onLogout,
 }) {
@@ -179,28 +178,8 @@ export default function Header({
           )}
         </div>
 
-        {/* Right: IDE Execution Controls + User Avatar Menu */}
+        {/* Right: User Avatar Menu */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
-          {isIdePage && (
-            <>
-              <div
-                className={`text-[11px] px-2.5 py-1 rounded-full border hidden lg:flex items-center gap-1.5 ${
-                  serverStatus?.online
-                    ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-                    : "bg-rose-500/10 text-rose-400 border-rose-500/20"
-                }`}
-              >
-                <span
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    serverStatus?.online ? "bg-emerald-400" : "bg-rose-400"
-                  }`}
-                />
-                {serverStatus?.online ? `Online · ${serverStatus.latency ?? 0}ms` : "Offline"}
-              </div>
-
-              <div className="hidden lg:block h-4 w-px bg-white/[0.08] mx-0.5" />
-            </>
-          )}
 
           {user && (
             <div className="relative" ref={menuRef}>
