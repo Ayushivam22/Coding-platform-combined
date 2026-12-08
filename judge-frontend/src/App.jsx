@@ -268,8 +268,6 @@ export default function App() {
     <div className="flex flex-col w-screen h-screen bg-[#0b0d11] overflow-hidden">
       <Header
         user={user}
-        language={language}
-        onLanguageChange={switchLanguage}
         serverStatus={serverStatus}
         onSettingsOpen={() => setSettingsOpen(true)}
         onLogout={handleLogout}

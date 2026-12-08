@@ -1,12 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Menu, X } from "lucide-react";
-import Dropdown from "./Dropdown";
 
 export default function Header({
   user,
-  language,
-  onLanguageChange,
   serverStatus,
   onSettingsOpen,
   onLogout,
@@ -93,11 +90,7 @@ export default function Header({
             className="flex items-center gap-2 hover:opacity-90 flex-shrink-0"
           >
             <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.5)]" />
-            <span
-              className={`font-semibold text-sm tracking-tight text-zinc-100 ${
-                isIdePage ? "hidden sm:inline" : ""
-              }`}
-            >
+            <span className="font-semibold text-sm tracking-tight text-zinc-100">
               Algora
             </span>
             {isAdmin && (
@@ -205,19 +198,7 @@ export default function Header({
                 {serverStatus?.online ? `Online · ${serverStatus.latency ?? 0}ms` : "Offline"}
               </div>
 
-              <Dropdown
-                size="sm"
-                value={language}
-                onChange={onLanguageChange}
-                align="right"
-                options={[
-                  { value: "cpp", label: "C++" },
-                  { value: "c", label: "C" },
-                  { value: "python", label: "Python" },
-                ]}
-              />
-
-              <div className="hidden sm:block h-4 w-px bg-white/[0.08] mx-0.5" />
+              <div className="hidden lg:block h-4 w-px bg-white/[0.08] mx-0.5" />
             </>
           )}
 
