@@ -1,21 +1,15 @@
-function getContestStatus(startTime, endTime, now = new Date()) {
-  const s = new Date(startTime).getTime();
-  const e = new Date(endTime).getTime();
-  const n = now.getTime();
-  if (n < s) return "UPCOMING";
-  if (n > e) return "ENDED";
-  return "LIVE";
-}
+import { Router } from "express";
+import { authMiddleware, adminMiddleware } from "../middleware/auth.js";
+import {
+  getContestStatus,
+  buildContestProblemProgress,
+  buildLeaderboard,
+} from "../services/contestScoring.js";
 
-function computeProblemScore(basePoints, wrongAttempts, deduction) {
-  const raw = basePoints - wrongAttempts * deduction;
-  const floor = Math.round(basePoints * 0.3 * 100) / 100;
-  return Math.round(Math.max(floor, raw) * 100) / 100;
-}
+export function createContestRouter(pool) {
+  const router = Router();
 
-export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware) {
-  // List all contests
-  app.get("/api/contests", authMiddleware, async (req, res) => {
+  router.get("/", authMiddleware, async (req, res) => {
     try {
       const now = new Date();
       const { rows } = await pool.query(
@@ -60,8 +54,7 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
     }
   });
 
-  // Get single contest details + ordered problems + user's solve status
-  app.get("/api/contests/:id", authMiddleware, async (req, res) => {
+  router.get("/:id", authMiddleware, async (req, res) => {
     try {
       const now = new Date();
       const contestRes = await pool.query(
@@ -85,62 +78,35 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
       const c = contestRes.rows[0];
       const deduction = Number(c.wrong_point_deduction || 0);
 
-      const probRes = await pool.query(
-        `SELECT
-           cp.order_index,
-           cp.points,
-           p.id,
-           p.title,
-           p.difficulty,
-           p.description,
-           p.starter_code,
-           p.testcases,
-           (SELECT COUNT(DISTINCT cs.user_id)::int FROM contest_submissions cs WHERE cs.contest_id = cp.contest_id AND cs.problem_id = cp.problem_id AND cs.verdict = 'ACCEPTED') AS solved_count,
-           (SELECT COUNT(DISTINCT cs.user_id)::int FROM contest_submissions cs WHERE cs.contest_id = cp.contest_id AND cs.problem_id = cp.problem_id) AS attempted_count
-         FROM contest_problems cp
-         JOIN problems p ON p.id = cp.problem_id
-         WHERE cp.contest_id = $1
-         ORDER BY cp.order_index ASC`,
-        [c.id]
-      );
+      const [probRes, subRes] = await Promise.all([
+        pool.query(
+          `SELECT
+             cp.order_index,
+             cp.points,
+             p.id,
+             p.title,
+             p.difficulty,
+             p.description,
+             p.starter_code,
+             p.testcases,
+             (SELECT COUNT(DISTINCT cs.user_id)::int FROM contest_submissions cs WHERE cs.contest_id = cp.contest_id AND cs.problem_id = cp.problem_id AND cs.verdict = 'ACCEPTED') AS solved_count,
+             (SELECT COUNT(DISTINCT cs.user_id)::int FROM contest_submissions cs WHERE cs.contest_id = cp.contest_id AND cs.problem_id = cp.problem_id) AS attempted_count
+           FROM contest_problems cp
+           JOIN problems p ON p.id = cp.problem_id
+           WHERE cp.contest_id = $1
+           ORDER BY cp.order_index ASC`,
+          [c.id]
+        ),
+        pool.query(
+          `SELECT id, problem_id, language, verdict, execution_time, tests_passed, total_tests, submitted_at
+           FROM contest_submissions
+           WHERE contest_id = $1 AND user_id = $2
+           ORDER BY submitted_at ASC`,
+          [c.id, req.user.id]
+        ),
+      ]);
 
-      const subRes = await pool.query(
-        `SELECT id, problem_id, language, verdict, execution_time, tests_passed, total_tests, submitted_at
-         FROM contest_submissions
-         WHERE contest_id = $1 AND user_id = $2
-         ORDER BY submitted_at ASC`,
-        [c.id, req.user.id]
-      );
-
-      const subsByProb = new Map();
-      for (const s of subRes.rows) {
-        if (!subsByProb.has(s.problem_id)) subsByProb.set(s.problem_id, []);
-        subsByProb.get(s.problem_id).push(s);
-      }
-
-      const problems = probRes.rows.map((p) => {
-        const subs = subsByProb.get(p.id) || [];
-        const firstAc = subs.find((s) => s.verdict === "ACCEPTED");
-        const wrongAttempts = firstAc
-          ? subs.filter((s) => s.verdict !== "ACCEPTED" && new Date(s.submitted_at) <= new Date(firstAc.submitted_at)).length
-          : subs.filter((s) => s.verdict !== "ACCEPTED").length;
-        return {
-          id: p.id,
-          title: p.title,
-          difficulty: p.difficulty,
-          description: p.description,
-          starterCode: p.starter_code || {},
-          testcases: p.testcases || [],
-          orderIndex: p.order_index,
-          points: p.points,
-          solvedCount: p.solved_count,
-          attemptedCount: p.attempted_count,
-          solved: Boolean(firstAc),
-          wrongAttempts,
-          earnedPoints: firstAc ? computeProblemScore(p.points, wrongAttempts, deduction) : 0,
-          acceptedAt: firstAc ? firstAc.submitted_at : null,
-        };
-      });
+      const problems = buildContestProblemProgress(probRes.rows, subRes.rows, deduction);
 
       res.json({
         now: now.toISOString(),
@@ -177,8 +143,7 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
     }
   });
 
-  // Admin: Create contest
-  app.post("/api/contests", authMiddleware, adminMiddleware, async (req, res) => {
+  router.post("/", authMiddleware, adminMiddleware, async (req, res) => {
     const {
       id,
       title,
@@ -259,8 +224,7 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
     }
   });
 
-  // Admin: Update contest
-  app.put("/api/contests/:id", authMiddleware, adminMiddleware, async (req, res) => {
+  router.put("/:id", authMiddleware, adminMiddleware, async (req, res) => {
     const {
       title,
       description,
@@ -335,8 +299,7 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
     }
   });
 
-  // Admin: Delete contest
-  app.delete("/api/contests/:id", authMiddleware, adminMiddleware, async (req, res) => {
+  router.delete("/:id", authMiddleware, adminMiddleware, async (req, res) => {
     try {
       const { rowCount } = await pool.query("DELETE FROM contests WHERE id = $1", [req.params.id]);
       if (!rowCount) return res.status(404).json({ error: "Contest not found" });
@@ -346,8 +309,7 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
     }
   });
 
-  // User: Register for contest
-  app.post("/api/contests/:id/register", authMiddleware, async (req, res) => {
+  router.post("/:id/register", authMiddleware, async (req, res) => {
     try {
       const contestRes = await pool.query("SELECT id FROM contests WHERE id = $1", [req.params.id]);
       if (!contestRes.rows[0]) {
@@ -365,8 +327,7 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
     }
   });
 
-  // User: Submit code inside a live contest
-  app.post("/api/contests/:id/submit", authMiddleware, async (req, res) => {
+  router.post("/:id/submit", authMiddleware, async (req, res) => {
     const { problemId, language, verdict, executionTime, testsPassed, totalTests, code } =
       req.body || {};
     if (!problemId || !verdict) {
@@ -425,8 +386,7 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
     }
   });
 
-  // Leaderboard: LeetCode-style ranking
-  app.get("/api/contests/:id/leaderboard", authMiddleware, async (req, res) => {
+  router.get("/:id/leaderboard", authMiddleware, async (req, res) => {
     try {
       const now = new Date();
       const contestRes = await pool.query(
@@ -439,132 +399,37 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
       const contest = contestRes.rows[0];
       if (!contest) return res.status(404).json({ error: "Contest not found" });
 
-      const probRes = await pool.query(
-        `SELECT cp.problem_id, cp.order_index, cp.points, p.title, p.difficulty
-         FROM contest_problems cp
-         JOIN problems p ON p.id = cp.problem_id
-         WHERE cp.contest_id = $1
-         ORDER BY cp.order_index ASC`,
-        [contest.id]
+      const [probRes, partRes, subRes] = await Promise.all([
+        pool.query(
+          `SELECT cp.problem_id, cp.order_index, cp.points, p.title, p.difficulty
+           FROM contest_problems cp
+           JOIN problems p ON p.id = cp.problem_id
+           WHERE cp.contest_id = $1
+           ORDER BY cp.order_index ASC`,
+          [contest.id]
+        ),
+        pool.query(
+          `SELECT u.id AS user_id, u.username, u.display_name, cp.joined_at
+           FROM contest_participants cp
+           JOIN users u ON u.id = cp.user_id
+           WHERE cp.contest_id = $1`,
+          [contest.id]
+        ),
+        pool.query(
+          `SELECT user_id, problem_id, verdict, submitted_at
+           FROM contest_submissions
+           WHERE contest_id = $1
+           ORDER BY submitted_at ASC`,
+          [contest.id]
+        ),
+      ]);
+
+      const { leaderboard, problemStats } = buildLeaderboard(
+        contest,
+        probRes.rows,
+        partRes.rows,
+        subRes.rows
       );
-
-      const partRes = await pool.query(
-        `SELECT u.id AS user_id, u.username, u.display_name, cp.joined_at
-         FROM contest_participants cp
-         JOIN users u ON u.id = cp.user_id
-         WHERE cp.contest_id = $1`,
-        [contest.id]
-      );
-
-      const subRes = await pool.query(
-        `SELECT user_id, problem_id, verdict, submitted_at
-         FROM contest_submissions
-         WHERE contest_id = $1
-         ORDER BY submitted_at ASC`,
-        [contest.id]
-      );
-
-      const startMs = new Date(contest.start_time).getTime();
-      const penaltyMinutes = Number(contest.wrong_penalty_minutes || 0);
-      const deduction = Number(contest.wrong_point_deduction || 0);
-
-      const subsByUser = new Map();
-      const problemStats = new Map();
-      for (const p of probRes.rows) {
-        problemStats.set(p.problem_id, { solvedUsers: new Set(), attemptedUsers: new Set() });
-      }
-      for (const s of subRes.rows) {
-        if (!subsByUser.has(s.user_id)) subsByUser.set(s.user_id, new Map());
-        const probMap = subsByUser.get(s.user_id);
-        if (!probMap.has(s.problem_id)) probMap.set(s.problem_id, []);
-        probMap.get(s.problem_id).push(s);
-
-        const st = problemStats.get(s.problem_id);
-        if (st) {
-          st.attemptedUsers.add(s.user_id);
-          if (s.verdict === "ACCEPTED") st.solvedUsers.add(s.user_id);
-        }
-      }
-
-      const rows = partRes.rows.map((u) => {
-        const probMap = subsByUser.get(u.user_id) || new Map();
-        let totalScore = 0;
-        let problemsSolved = 0;
-        let totalWrongAttempts = 0;
-        let maxSolveSeconds = 0;
-        let lastAcceptedAt = null;
-
-        const problemResults = probRes.rows.map((p) => {
-          const subs = probMap.get(p.problem_id) || [];
-          const firstAc = subs.find((s) => s.verdict === "ACCEPTED");
-
-          if (!firstAc) {
-            return {
-              problemId: p.problem_id,
-              solved: false,
-              wrongAttempts: subs.filter((s) => s.verdict !== "ACCEPTED").length,
-              earnedPoints: 0,
-              solveSeconds: null,
-            };
-          }
-
-          const acTime = new Date(firstAc.submitted_at);
-          const wrongAttempts = subs.filter(
-            (s) => s.verdict !== "ACCEPTED" && new Date(s.submitted_at) <= acTime
-          ).length;
-          const earnedPoints = computeProblemScore(p.points, wrongAttempts, deduction);
-          const solveSeconds = Math.max(0, Math.floor((acTime.getTime() - startMs) / 1000));
-
-          totalScore = Math.round((totalScore + earnedPoints) * 100) / 100;
-          problemsSolved += 1;
-          totalWrongAttempts += wrongAttempts;
-          if (solveSeconds > maxSolveSeconds) maxSolveSeconds = solveSeconds;
-          if (!lastAcceptedAt || acTime > new Date(lastAcceptedAt)) {
-            lastAcceptedAt = firstAc.submitted_at;
-          }
-
-          return {
-            problemId: p.problem_id,
-            solved: true,
-            wrongAttempts,
-            earnedPoints,
-            solveSeconds,
-          };
-        });
-
-        const finishTimeSeconds =
-          problemsSolved > 0
-            ? maxSolveSeconds + totalWrongAttempts * penaltyMinutes * 60
-            : Number.MAX_SAFE_INTEGER;
-
-        return {
-          userId: u.user_id,
-          username: u.username,
-          displayName: u.display_name || "",
-          totalScore,
-          problemsSolved,
-          totalWrongAttempts,
-          finishTimeSeconds: problemsSolved > 0 ? finishTimeSeconds : null,
-          lastAcceptedAt,
-          _sortFinish: finishTimeSeconds,
-          problemResults,
-        };
-      });
-
-      rows.sort((a, b) => {
-        if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
-        if (a._sortFinish !== b._sortFinish) return a._sortFinish - b._sortFinish;
-        if (a.lastAcceptedAt && b.lastAcceptedAt) {
-          const diff = new Date(a.lastAcceptedAt) - new Date(b.lastAcceptedAt);
-          if (diff !== 0) return diff;
-        }
-        return a.username.localeCompare(b.username);
-      });
-
-      const leaderboard = rows.map(({ _sortFinish, ...rest }, idx) => ({
-        rank: idx + 1,
-        ...rest,
-      }));
 
       res.json({
         now: now.toISOString(),
@@ -573,8 +438,8 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
           title: contest.title,
           startTime: contest.start_time,
           endTime: contest.end_time,
-          wrongPenaltyMinutes: penaltyMinutes,
-          wrongPointDeduction: deduction,
+          wrongPenaltyMinutes: Number(contest.wrong_penalty_minutes || 0),
+          wrongPointDeduction: Number(contest.wrong_point_deduction || 0),
           createdBy: contest.created_by,
           creatorUsername: contest.creator_username || null,
           participantCount: partRes.rows.length,
@@ -599,8 +464,7 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
     }
   });
 
-  // Admin: View all submissions in a contest
-  app.get("/api/contests/:id/submissions", authMiddleware, adminMiddleware, async (req, res) => {
+  router.get("/:id/submissions", authMiddleware, adminMiddleware, async (req, res) => {
     try {
       const contestRes = await pool.query("SELECT id FROM contests WHERE id = $1", [req.params.id]);
       if (!contestRes.rows[0]) return res.status(404).json({ error: "Contest not found" });
@@ -653,4 +517,6 @@ export function registerContestRoutes(app, pool, authMiddleware, adminMiddleware
       res.status(500).json({ error: err.message });
     }
   });
+
+  return router;
 }
