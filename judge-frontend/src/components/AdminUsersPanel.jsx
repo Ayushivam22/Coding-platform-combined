@@ -433,15 +433,15 @@ export default function AdminUsersPanel({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <div className="relative">
+        <div className="flex items-center gap-2.5 flex-wrap w-full sm:w-auto">
+          <div className="relative w-full sm:w-auto">
             <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search username or name..."
-              className="pl-9 pr-4 py-1.5 rounded-full border border-white/10 bg-[#13161c] text-xs text-zinc-200 placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500/40 w-64"
+              className="pl-9 pr-4 py-1.5 rounded-full border border-white/10 bg-[#13161c] text-xs text-zinc-200 placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500/40 w-full sm:w-64"
             />
           </div>
           <div className="inline-flex items-center p-1 rounded-full bg-[#13161c] border border-white/[0.08] text-xs">

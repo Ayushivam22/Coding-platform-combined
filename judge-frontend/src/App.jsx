@@ -257,6 +257,10 @@ export default function App() {
       onStdinChange={setStdinValue}
       runOutput={runOutput}
       testResults={testResults}
+      isRunning={isRunning}
+      isSubmitting={isSubmitting}
+      onRun={handleRun}
+      onSubmit={handleSubmit}
     />
   );
 
@@ -264,16 +268,9 @@ export default function App() {
     <div className="flex flex-col w-screen h-screen bg-[#0b0d11] overflow-hidden">
       <Header
         user={user}
-        problem={problem}
-        problems={problems}
-        onSelectProblem={selectProblemAndOpenIde}
         language={language}
         onLanguageChange={switchLanguage}
         serverStatus={serverStatus}
-        isRunning={isRunning}
-        isSubmitting={isSubmitting}
-        onRun={handleRun}
-        onSubmit={handleSubmit}
         onSettingsOpen={() => setSettingsOpen(true)}
         onLogout={handleLogout}
       />

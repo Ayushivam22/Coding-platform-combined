@@ -84,7 +84,7 @@ export default function LoginPage({ onLogin }) {
             <div className="flex items-center gap-2.5">
               <div className="w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.6)]" />
               <h1 className="text-xl font-semibold text-zinc-100 tracking-tight">
-                ProjectX Judge
+                Algora
               </h1>
             </div>
             <span

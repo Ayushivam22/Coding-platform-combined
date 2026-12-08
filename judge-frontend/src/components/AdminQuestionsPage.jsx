@@ -178,7 +178,7 @@ export default function AdminQuestionsPage({ problems = [], onProblemsChange }) 
 
   return (
     <div className="flex-1 overflow-y-auto bg-[#0b0d11] text-zinc-200">
-      <main className="w-full max-w-[1600px] mx-auto px-6 sm:px-8 lg:px-10 py-8 space-y-7">
+      <main className="w-full max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-10 py-5 sm:py-8 space-y-6 sm:space-y-7">
         {/* Header */}
         <div className="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-white/[0.06]">
           <div>
@@ -482,14 +482,14 @@ export default function AdminQuestionsPage({ problems = [], onProblemsChange }) 
               </div>
             </div>
 
-            <div className="relative">
+            <div className="relative w-full sm:w-auto">
               <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={problemSearch}
                 onChange={(e) => setProblemSearch(e.target.value)}
                 placeholder="Search problems..."
-                className="pl-9 pr-4 py-1.5 rounded-full border border-white/10 bg-[#0b0d11] text-xs text-zinc-200 w-64 focus:outline-none focus:border-emerald-500/40"
+                className="pl-9 pr-4 py-1.5 rounded-full border border-white/10 bg-[#0b0d11] text-xs text-zinc-200 w-full sm:w-64 focus:outline-none focus:border-emerald-500/40"
               />
             </div>
           </div>
@@ -505,7 +505,7 @@ export default function AdminQuestionsPage({ problems = [], onProblemsChange }) 
               {filteredProblems.map((p) => (
                 <div
                   key={p.id}
-                  className="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-white/[0.02] transition-colors"
+                  className="px-4 sm:px-6 py-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 sm:gap-4 hover:bg-white/[0.02] transition-colors"
                 >
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex items-center gap-2.5 flex-wrap">

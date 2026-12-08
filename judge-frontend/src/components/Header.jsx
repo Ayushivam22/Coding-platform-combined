@@ -1,25 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { Menu, X } from "lucide-react";
 import Dropdown from "./Dropdown";
 
 export default function Header({
   user,
-  problem,
-  problems = [],
-  onSelectProblem,
   language,
   onLanguageChange,
   serverStatus,
-  isRunning,
-  isSubmitting,
-  onRun,
-  onSubmit,
   onSettingsOpen,
   onLogout,
 }) {
   const location = useLocation();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const menuRef = useRef(null);
 
   const path = location.pathname;
@@ -37,6 +32,7 @@ export default function Header({
 
   useEffect(() => {
     setMenuOpen(false);
+    setMobileNavOpen(false);
   }, [path]);
 
   useEffect(() => {
@@ -46,7 +42,10 @@ export default function Header({
       }
     };
     const onKey = (e) => {
-      if (e.key === "Escape") setMenuOpen(false);
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        setMobileNavOpen(false);
+      }
     };
     document.addEventListener("mousedown", onDocClick);
     window.addEventListener("keydown", onKey);
@@ -63,34 +62,54 @@ export default function Header({
         : "text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.04]"
     }`;
 
+  const mobileNavBtnClass = (active) =>
+    `w-full text-left px-3.5 py-2 rounded-xl text-xs font-medium transition-all ${
+      active
+        ? "bg-white/[0.09] text-zinc-100"
+        : "text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.04]"
+    }`;
+
   return (
-    <header className="h-14 border-b border-white/[0.07] bg-[#0f1217]/90 backdrop-blur-md text-zinc-200 flex-shrink-0 select-none z-30">
+    <header className="relative border-b border-white/[0.07] bg-[#0f1217]/90 backdrop-blur-md text-zinc-200 flex-shrink-0 select-none z-30">
       <div
-        className={`h-full w-full flex items-center justify-between gap-4 ${
-          isIdePage ? "px-4" : "max-w-[1600px] mx-auto px-6 sm:px-8 lg:px-10"
+        className={`h-14 w-full flex items-center justify-between gap-2 sm:gap-4 ${
+          isIdePage ? "px-3 sm:px-4" : "max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-10"
         }`}
       >
-        {/* Left: Brand + Primary Nav + Page-specific Problem/IDE controls */}
-        <div className="flex items-center gap-4 min-w-0">
+        {/* Left: Mobile Hamburger + Brand + Desktop Nav + Contextual IDE controls */}
+        <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen((v) => !v)}
+            className="md:hidden p-1.5 rounded-lg border border-white/10 bg-white/[0.04] text-zinc-300 hover:text-zinc-100 flex-shrink-0"
+            aria-label="Toggle navigation menu"
+          >
+            {mobileNavOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+          </button>
+
           <button
             type="button"
             onClick={() => navigate(isAdmin ? "/admin" : "/problems")}
-            className="flex items-center gap-2.5 hover:opacity-90 flex-shrink-0"
+            className="flex items-center gap-2 hover:opacity-90 flex-shrink-0"
           >
             <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.5)]" />
-            <span className="font-semibold text-sm tracking-tight text-zinc-100">
-              ProjectX Judge
+            <span
+              className={`font-semibold text-sm tracking-tight text-zinc-100 ${
+                isIdePage ? "hidden sm:inline" : ""
+              }`}
+            >
+              Algora
             </span>
             {isAdmin && (
-              <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/[0.06] text-zinc-300 border border-white/10">
+              <span className="hidden sm:inline text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/[0.06] text-zinc-300 border border-white/10">
                 Admin
               </span>
             )}
           </button>
 
-          <div className="h-4 w-px bg-white/[0.08] flex-shrink-0" />
+          <div className="hidden md:block h-4 w-px bg-white/[0.08] flex-shrink-0" />
 
-          <nav className="flex items-center gap-1">
+          <nav className="hidden md:flex items-center gap-1">
             {isAdmin ? (
               <>
                 <button
@@ -152,45 +171,27 @@ export default function Header({
             )}
           </nav>
 
-          {/* Contextual controls for Problem IDE */}
-          {isProblemIde && (
+          {/* Contextual controls for Contest IDE */}
+          {isProblemIde && activeContestId && (
             <>
-              <div className="h-4 w-px bg-white/[0.08] flex-shrink-0" />
-              {activeContestId ? (
-                <button
-                  type="button"
-                  onClick={() => navigate(`/contests/${encodeURIComponent(activeContestId)}`)}
-                  className="text-xs px-3 py-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 transition-colors flex-shrink-0"
-                >
-                  ← Back to Contest
-                </button>
-              ) : (
-                problems.length > 0 && (
-                  <Dropdown
-                    size="sm"
-                    value={problem?.id || ""}
-                    onChange={(val) => {
-                      const found = problems.find((p) => p.id === val);
-                      if (found) onSelectProblem(found);
-                    }}
-                    className="max-w-[220px]"
-                    options={problems.map((p) => ({
-                      value: p.id,
-                      label: p.title,
-                    }))}
-                  />
-                )
-              )}
+              <div className="hidden lg:block h-4 w-px bg-white/[0.08] flex-shrink-0" />
+              <button
+                type="button"
+                onClick={() => navigate(`/contests/${encodeURIComponent(activeContestId)}`)}
+                className="text-[11px] sm:text-xs px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 transition-colors flex-shrink-0"
+              >
+                ← Contest
+              </button>
             </>
           )}
         </div>
 
-        {/* Right: IDE Execution Controls (on IDE pages only) + User Avatar Menu */}
-        <div className="flex items-center gap-2.5 flex-shrink-0">
+        {/* Right: IDE Execution Controls + User Avatar Menu */}
+        <div className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
           {isIdePage && (
             <>
               <div
-                className={`text-[11px] px-2.5 py-1 rounded-full border hidden sm:flex items-center gap-1.5 ${
+                className={`text-[11px] px-2.5 py-1 rounded-full border hidden lg:flex items-center gap-1.5 ${
                   serverStatus?.online
                     ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
                     : "bg-rose-500/10 text-rose-400 border-rose-500/20"
@@ -216,31 +217,10 @@ export default function Header({
                 ]}
               />
 
-              <button
-                type="button"
-                onClick={onRun}
-                disabled={isRunning}
-                className="text-xs font-medium px-3.5 py-1.5 rounded-full border border-white/10 bg-white/[0.06] hover:bg-white/[0.11] text-zinc-100 transition-colors disabled:opacity-50"
-              >
-                {isRunning ? "Running..." : "Run"}
-              </button>
-
-              {isProblemIde && (
-                <button
-                  type="button"
-                  onClick={onSubmit}
-                  disabled={isSubmitting}
-                  className="text-xs font-medium px-4 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white transition-colors disabled:opacity-50"
-                >
-                  {isSubmitting ? "Submitting..." : "Submit"}
-                </button>
-              )}
-
-              <div className="h-4 w-px bg-white/[0.08] mx-0.5" />
+              <div className="hidden sm:block h-4 w-px bg-white/[0.08] mx-0.5" />
             </>
           )}
 
-          {/* User Avatar Dropdown */}
           {user && (
             <div className="relative" ref={menuRef}>
               <button
@@ -332,6 +312,70 @@ export default function Header({
           )}
         </div>
       </div>
+
+      {/* Mobile Navigation Drawer */}
+      {mobileNavOpen && (
+        <div className="md:hidden border-t border-white/[0.07] bg-[#0f1217] px-4 py-3 space-y-1.5">
+          {isAdmin ? (
+            <>
+              <button
+                type="button"
+                onClick={() => navigate("/admin")}
+                className={mobileNavBtnClass(isAdminSection)}
+              >
+                Admin Panel
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate("/admin/questions")}
+                className={mobileNavBtnClass(isQuestionSetterSection)}
+              >
+                Question Setter
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate("/contests")}
+                className={mobileNavBtnClass(isContestsSection)}
+              >
+                Contests
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => navigate("/problems")}
+                className={mobileNavBtnClass(isProblemsSection)}
+              >
+                Problems
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate("/contests")}
+                className={mobileNavBtnClass(isContestsSection)}
+              >
+                Contests
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate("/playground")}
+                className={mobileNavBtnClass(isPlayground)}
+              >
+                Playground
+              </button>
+              {isProblemIde && (
+                <button
+                  type="button"
+                  onClick={() => navigate("/submission")}
+                  className={mobileNavBtnClass(path === "/submission")}
+                >
+                  Submissions
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      )}
     </header>
   );
 }

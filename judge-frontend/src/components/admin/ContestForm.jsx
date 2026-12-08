@@ -158,7 +158,7 @@ export default function ContestForm({
               return (
                 <div
                   key={item.problemId}
-                  className="px-4 py-2.5 flex items-center justify-between gap-3"
+                  className="px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span className="font-mono text-[11px] px-2 py-0.5 rounded-full bg-white/[0.08] text-zinc-200">
@@ -216,14 +216,14 @@ export default function ContestForm({
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label className="text-zinc-400">Add Problems from Problem Bank</label>
-          <div className="relative">
+          <div className="relative w-full sm:w-auto">
             <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={problemSearch}
               onChange={(e) => setProblemSearch(e.target.value)}
               placeholder="Search problems..."
-              className="pl-9 pr-4 py-1.5 rounded-full border border-white/10 bg-[#0b0d11] text-zinc-200 w-60 focus:outline-none focus:border-emerald-500/40"
+              className="pl-9 pr-4 py-1.5 rounded-full border border-white/10 bg-[#0b0d11] text-zinc-200 w-full sm:w-60 focus:outline-none focus:border-emerald-500/40"
             />
           </div>
         </div>

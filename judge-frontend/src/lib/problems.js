@@ -344,7 +344,7 @@ int main() {
   c: `#include <stdio.h>
 
 int main() {
-    printf("Hello from ProjectX Judge!\\n");
+    printf("Hello from Algora!\\n");
 
     char buffer[256];
     if (fgets(buffer, sizeof(buffer), stdin)) {
@@ -355,7 +355,7 @@ int main() {
 `,
   python: `import sys
 
-print("Hello from ProjectX Judge!")
+print("Hello from Algora!")
 user_input = sys.stdin.read().strip()
 if user_input:
     print(f"You entered: {user_input}")

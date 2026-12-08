@@ -153,7 +153,7 @@ export default function UserDashboard({
 
   return (
     <div className="flex-1 overflow-y-auto bg-[#0b0d11] text-zinc-200">
-      <main className="w-full max-w-[1600px] mx-auto px-6 sm:px-8 lg:px-10 py-8">
+      <main className="w-full max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-10 py-5 sm:py-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left Column: Profile & Language Stats */}
           <div className="lg:col-span-4 space-y-5">

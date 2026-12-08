@@ -144,7 +144,7 @@ export default function ProblemsPage({
 
   return (
     <div className="flex-1 overflow-y-auto bg-[#0b0d11] text-zinc-200">
-      <main className="w-full max-w-[1600px] mx-auto px-6 sm:px-8 lg:px-10 py-8 space-y-6">
+      <main className="w-full max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-10 py-5 sm:py-8 space-y-5 sm:space-y-6">
         {/* Clean Editorial Header */}
         <div className="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-white/[0.06]">
           <div>
@@ -177,16 +177,16 @@ export default function ProblemsPage({
         </div>
 
         {/* Search, Filter & Sort Toolbar */}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search problems by title, topic, or description..."
-            className="flex-1 min-w-[240px] px-4 py-2 text-xs rounded-full border border-white/10 bg-[#13161c] text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500/40"
+            className="w-full sm:flex-1 sm:min-w-[240px] px-4 py-2 text-xs rounded-full border border-white/10 bg-[#13161c] text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500/40"
           />
 
-          <div className="flex items-center p-1 rounded-full bg-[#13161c] border border-white/[0.08] text-xs">
+          <div className="flex items-center p-1 rounded-full bg-[#13161c] border border-white/[0.08] text-xs overflow-x-auto max-w-full">
             {["ALL", "Easy", "Medium", "Hard"].map((d) => (
               <button
                 key={d}
@@ -237,9 +237,9 @@ export default function ProblemsPage({
           />
         </div>
 
-        {/* Problems Table */}
+        {/* Problems Table (desktop grid / mobile card rows) */}
         <div className="rounded-2xl border border-white/[0.07] bg-[#13161c] overflow-hidden">
-          <div className="grid grid-cols-12 gap-3 px-6 py-3.5 border-b border-white/[0.07] bg-[#0f1217] text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+          <div className="hidden md:grid grid-cols-12 gap-3 px-6 py-3.5 border-b border-white/[0.07] bg-[#0f1217] text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
             <div className="col-span-1">Status</div>
             <div className="col-span-5">Problem</div>
             <div className="col-span-3">Category</div>
@@ -257,60 +257,66 @@ export default function ProblemsPage({
                 <div
                   key={p.id}
                   onClick={() => onSelectProblem(p)}
-                  className="grid grid-cols-12 gap-3 items-center px-6 py-3.5 text-xs hover:bg-white/[0.025] cursor-pointer transition-colors"
+                  className="flex flex-col gap-2.5 md:grid md:grid-cols-12 md:gap-3 md:items-center px-4 sm:px-6 py-3.5 text-xs hover:bg-white/[0.025] cursor-pointer transition-colors"
                 >
-                  <div className="col-span-1 flex items-center">
-                    {p.solved ? (
-                      <span
-                        className="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-[11px]"
-                        title="Solved"
+                  <div className="flex items-center gap-2.5 md:contents">
+                    <div className="md:col-span-1 flex items-center flex-shrink-0">
+                      {p.solved ? (
+                        <span
+                          className="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-[11px]"
+                          title="Solved"
+                        >
+                          ✓
+                        </span>
+                      ) : (
+                        <span className="text-zinc-600 font-mono">
+                          {p.index}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex-1 md:col-span-5 min-w-0">
+                      <div className="text-sm font-medium text-zinc-100 truncate hover:text-emerald-400 transition-colors">
+                        {p.title}
+                      </div>
+                      <div className="text-[11px] text-zinc-500 truncate mt-0.5">
+                        {p.description}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 md:contents pl-7 md:pl-0">
+                    <div className="flex items-center gap-2 md:contents">
+                      <div className="md:col-span-3">
+                        <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#0b0d11] border border-white/[0.08] text-zinc-300">
+                          {p.category}
+                        </span>
+                      </div>
+
+                      <div className="md:col-span-2">
+                        <span
+                          className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${
+                            DIFFICULTY_STYLES[p.difficulty] ||
+                            "bg-white/[0.05] text-zinc-300 border-white/10"
+                          }`}
+                        >
+                          {p.difficulty}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="md:col-span-1 text-right">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onSelectProblem(p);
+                        }}
+                        className="px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium transition-colors"
                       >
-                        ✓
-                      </span>
-                    ) : (
-                      <span className="text-zinc-600 font-mono">
-                        {p.index}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="col-span-5 min-w-0">
-                    <div className="text-sm font-medium text-zinc-100 truncate hover:text-emerald-400 transition-colors">
-                      {p.title}
+                        Solve
+                      </button>
                     </div>
-                    <div className="text-[11px] text-zinc-500 truncate mt-0.5">
-                      {p.description}
-                    </div>
-                  </div>
-
-                  <div className="col-span-3">
-                    <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#0b0d11] border border-white/[0.08] text-zinc-300">
-                      {p.category}
-                    </span>
-                  </div>
-
-                  <div className="col-span-2">
-                    <span
-                      className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${
-                        DIFFICULTY_STYLES[p.difficulty] ||
-                        "bg-white/[0.05] text-zinc-300 border-white/10"
-                      }`}
-                    >
-                      {p.difficulty}
-                    </span>
-                  </div>
-
-                  <div className="col-span-1 text-right">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onSelectProblem(p);
-                      }}
-                      className="px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium transition-colors"
-                    >
-                      Solve
-                    </button>
                   </div>
                 </div>
               ))}

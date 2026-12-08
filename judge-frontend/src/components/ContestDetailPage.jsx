@@ -151,7 +151,7 @@ export default function ContestDetailPage({
 
   return (
     <div className="flex-1 overflow-y-auto bg-[#0b0d11] text-zinc-200">
-      <main className="w-full max-w-[1600px] mx-auto px-6 sm:px-8 lg:px-10 py-8 space-y-6">
+      <main className="w-full max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-10 py-5 sm:py-8 space-y-5 sm:space-y-6">
         <div className="flex items-center justify-between gap-3">
           <button
             type="button"

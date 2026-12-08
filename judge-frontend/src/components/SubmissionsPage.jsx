@@ -51,7 +51,7 @@ export default function SubmissionsPage({
 
   return (
     <div className="flex-1 overflow-y-auto bg-[#0b0d11] text-zinc-200">
-      <main className="w-full max-w-[1600px] mx-auto px-6 sm:px-8 lg:px-10 py-8 space-y-6">
+      <main className="w-full max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-10 py-5 sm:py-8 space-y-5 sm:space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-white/[0.06]">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight text-zinc-100">

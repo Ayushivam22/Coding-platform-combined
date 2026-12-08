@@ -99,7 +99,7 @@ export default function ContestsPage({
 
   return (
     <div className="flex-1 overflow-y-auto bg-[#0b0d11] text-zinc-200">
-      <main className="w-full max-w-[1600px] mx-auto px-6 sm:px-8 lg:px-10 py-8 space-y-7">
+      <main className="w-full max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-10 py-5 sm:py-8 space-y-6">
         {/* Clean Editorial Header */}
         <div className="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-white/[0.06]">
           <div>
@@ -112,7 +112,7 @@ export default function ContestsPage({
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex items-center p-1 rounded-full bg-[#13161c] border border-white/[0.08] text-xs">
+            <div className="inline-flex items-center p-1 rounded-full bg-[#13161c] border border-white/[0.08] text-xs overflow-x-auto max-w-full">
               {[
                 { id: "ALL", label: `All (${counts.ALL})` },
                 { id: "LIVE", label: `Ongoing (${counts.LIVE})` },

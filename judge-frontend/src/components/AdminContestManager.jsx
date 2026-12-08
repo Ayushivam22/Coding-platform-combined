@@ -296,7 +296,7 @@ export default function AdminContestManager({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex items-center p-1 rounded-full bg-[#13161c] border border-white/[0.08] text-xs">
+          <div className="inline-flex items-center p-1 rounded-full bg-[#13161c] border border-white/[0.08] text-xs overflow-x-auto max-w-full">
             {[
               { id: "ALL", label: `All (${counts.ALL})` },
               { id: "LIVE", label: `Ongoing (${counts.LIVE})` },

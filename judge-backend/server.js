@@ -25,7 +25,7 @@ app.use("/api/contests", createContestRouter(pool));
 initDb()
   .then(() => {
     app.listen(PORT, () => {
-      console.log(`judge-backend listening on http://localhost:${PORT}`);
+      console.log(`Algora backend listening on http://localhost:${PORT}`);
     });
   })
   .catch((err) => {
